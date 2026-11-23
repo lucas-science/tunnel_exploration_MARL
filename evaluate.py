@@ -25,14 +25,15 @@ from tensordict import TensorDictBase
 from torchrl.envs.utils import ExplorationType, set_exploration_type, step_mdp
 from tqdm import tqdm
 
-import benchmarl_task
-from algo import ALGORITHMS
-from report import write_report
-from tunnel_env import GROUP, TunnelEnv
-from tunnel_map import TunnelMap, map_family, map_set, resolve_maps
+from src import benchmarl_task
+from src.algo import ALGORITHMS
+from src.report import write_report
+from src.tunnel_env import GROUP, TunnelEnv
+from src.tunnel_map import TunnelMap, map_family, map_set, resolve_maps
 
 sys.modules["multi_agent_RL"] = types.ModuleType("multi_agent_RL")
 sys.modules["multi_agent_RL.benchmarl_task"] = benchmarl_task
+sys.modules["benchmarl_task"] = benchmarl_task
 
 Frame = tuple[np.ndarray, np.ndarray, np.ndarray]
 Actor = Callable[[TensorDictBase], TensorDictBase]
@@ -129,6 +130,9 @@ class Evaluator:
             view_range=self.config["view_range"],
             max_steps=max_steps,
             hot_vector=self.config.get("hot_vector", False),
+            diagonal_view=self.config.get("diagonal_view", False),
+            communication=self.config.get("communication", False),
+            communication_range=self.config.get("communication_range", 6),
             device=self.device,
         )
         env.fixed_maps = True
@@ -221,6 +225,13 @@ class PolicyEvaluator(Evaluator):
         if not checkpoints:
             raise FileNotFoundError(f"Aucun checkpoint dans {run / 'checkpoints'}")
         return checkpoints[-1]
+
+    def make_env(self, tunnel_maps: list[TunnelMap], episodes: int, max_steps: int) -> TunnelEnv:
+        env = super().make_env(tunnel_maps, episodes, max_steps)
+        speaker = benchmarl_task.find_speaker(self.experiment)
+        if speaker is not None:
+            env.comm.speaker.load_state_dict(speaker.speaker.state_dict())
+        return env
 
     def actor(self, env: TunnelEnv, seed: int) -> Actor:
         return self.experiment.policy

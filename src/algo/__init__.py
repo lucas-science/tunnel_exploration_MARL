@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from functools import partial
 
-from algo.base import Algorithm
-from algo.frontier import Frontier
-from algo.random_walk import ForwardRandomWalk, RandomWalk
-from algo.tremaux import Tremaux
-from algo.wall_follower import WallFollower
+from src.algo.base import Algorithm
+from src.algo.frontier import Frontier
+from src.algo.random_walk import ForwardRandomWalk, RandomWalk
+from src.algo.tremaux import Tremaux
+from src.algo.wall_follower import WallFollower
 
 ALGORITHMS = {
     "random": RandomWalk,

@@ -18,9 +18,9 @@ from benchmarl.algorithms import (
 from benchmarl.experiment import ExperimentConfig
 from benchmarl.models import CnnConfig, GruConfig, MlpConfig
 
-from benchmarl_task import TunnelExperiment, TunnelTask
-from tunnel_map import resolve_maps
-from util import run_name
+from src.benchmarl_task import SpeakerTrainer, TunnelExperiment, TunnelTask
+from src.tunnel_map import resolve_maps
+from src.util import run_name
 
 ALGORITHMS = {
     "mappo": MappoConfig,
@@ -49,6 +49,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--reward-alpha", type=float, default=0.5)
     parser.add_argument("--hot-vector", action="store_true")
+    parser.add_argument("--diagonal-view", action="store_true")
+    parser.add_argument("--communication", action="store_true")
+    parser.add_argument("--communication-range", type=int, default=6)
+    parser.add_argument("--message-noise", type=float, default=0.1)
+    parser.add_argument("--speaker-lr", type=float, default=3e-4)
     parser.add_argument("--frames", type=int, default=3_000_000)
     parser.add_argument("--frames-per-batch", type=int, default=6000)
     parser.add_argument("--n-envs", type=int, default=120)
@@ -92,6 +97,10 @@ def build_experiment(args: argparse.Namespace, seed: int) -> TunnelExperiment:
             "reward_alpha": args.reward_alpha,
             "hot_vector": args.hot_vector,
             "global_state": args.algo == "mappo",
+            "diagonal_view": args.diagonal_view,
+            "communication": args.communication,
+            "communication_range": args.communication_range,
+            "message_noise": args.message_noise,
         }
     )
 
@@ -136,6 +145,7 @@ def build_experiment(args: argparse.Namespace, seed: int) -> TunnelExperiment:
         critic_model_config=critic_model_config,
         seed=seed,
         config=config,
+        callbacks=[SpeakerTrainer(args.speaker_lr)] if args.communication else None,
     )
 
 

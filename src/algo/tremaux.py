@@ -3,7 +3,7 @@ from __future__ import annotations
 import torch
 from tensordict import TensorDictBase
 
-from algo.base import SharedMemory
+from src.algo.base import SharedMemory
 
 
 class Tremaux(SharedMemory):

@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 
-from tunnel_map import map_family, map_set
+from src.tunnel_map import map_family, map_set
 
 Curves = dict[tuple[str, str], np.ndarray]
 ModeCurves = dict[str, np.ndarray]

@@ -3,8 +3,8 @@ from __future__ import annotations
 import torch
 from tensordict import TensorDictBase
 
-from algo.base import Algorithm
-from tunnel_env import GROUP
+from src.algo.base import Algorithm
+from src.tunnel_env import GROUP
 
 
 class RandomWalk(Algorithm):

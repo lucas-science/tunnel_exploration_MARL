@@ -5,8 +5,8 @@ from typing import Literal
 import torch
 from tensordict import TensorDictBase
 
-from algo.base import Algorithm
-from tunnel_env import ACTIONS, GROUP, TunnelEnv
+from src.algo.base import Algorithm
+from src.tunnel_env import ACTIONS, GROUP, TunnelEnv
 
 
 class WallFollower(Algorithm):

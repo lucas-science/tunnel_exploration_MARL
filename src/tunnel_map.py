@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import numpy.typing as npt
 
-MAPS_DIR = Path(__file__).resolve().parent / "envs"
+MAPS_DIR = Path(__file__).resolve().parent.parent / "envs"
 
 
 def map_names() -> list[str]:

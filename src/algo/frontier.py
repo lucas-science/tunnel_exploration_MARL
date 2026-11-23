@@ -4,7 +4,7 @@ import torch
 import torch.nn.functional as F
 from tensordict import TensorDictBase
 
-from algo.base import SharedMemory
+from src.algo.base import SharedMemory
 
 
 class Frontier(SharedMemory):

@@ -57,6 +57,9 @@ run crash at the end, before the final checkpoint.
 | `--n-agents` / `--view-range` / `--max-steps` | 4 / 3 / 500 | environment. An episode is also truncated when the team discovers no new cell for as many steps as the map's diameter (the longest shortest path between two reachable cells), so a drone always has time to cross the map |
 | `--reward-mode` / `--reward-alpha` | `grouped` / 0.5 | reward |
 | `--hot-vector` | not set | flag, no value: add `--hot-vector` to enable. Appends the drone's one-hot ID to its observation, so drones can learn different roles (fixes the number of agents) |
+| `--diagonal-view` | not set | flag: the drone also sees the 2 cells left and right of the end of its forward ray (`view_range` ahead, 1 aside), to spot a junction at the edge of its view. Hidden (seen as blocked) when the end of the forward ray is blocked. Adds 4 inputs |
+| `--communication` | not set | flag: each drone has a speaker network that emits a message in [0, 1] at every step. It travels through the tunnel up to `--communication-range` cells and is read at the next step on 4 extra inputs (forward, left, right, back, relative to the heading). The speaker is trained by backpropagating the receivers' PPO loss through their frozen actor (`train/drone_loss_speaker`) |
+| `--communication-range` / `--message-noise` / `--speaker-lr` | 6 / 0.1 / 3e-4 | signal range in tunnel cells, Gaussian noise added to the messages during collection only (keeps the receivers sensitive to the channel), learning rate of the speaker |
 | `--frames` | 3 000 000 | training budget |
 | `--n-envs` | 120 | episodes simulated in parallel. On CPU, ~120 is enough (more barely speeds up). On GPU (`--sampling-device cuda`), the MAPPO global map limits the batch size, which is held twice on the training device: on a 4 GB GPU, use 512 envs × 50 steps (about 3 GB reserved); 768 fits but is tight, 1024 runs out of memory. The replay buffer stays in RAM; run only one training at a time on the GPU |
 | `--frames-per-batch` | 6000 | frames collected per iteration; keep it equal to `--n-envs` × 50 (at least 25 steps per env). `--eval-interval` and `--checkpoint-interval` must be multiples of it |
@@ -108,7 +111,7 @@ Results are split by map set (`small_maps`, `big_maps`: the first folder of the 
 | `<run>/evaluation/animation/<set>/<family>/<map>_<mode>.gif` | one per family and mode of the `--gif-maps` sets (first episode of the family's first map): map, drone trails and coverage curve, cut 10 steps after the last discovery |
 
 Each run is first averaged per map, then over the maps of a group. Tables show the mean ± standard deviation over runs (`summary.csv` also keeps the Student 95 % CI, used by the plots).
-`python -m report runs/<experiment>/evaluation` rebuilds `summary.md` / `summary.csv` from `episodes.csv` without re-running the episodes. With a single run (an experiment folder holding one run, or a run folder), the std and CI are left empty.
+`python -m src.report runs/<experiment>/evaluation` rebuilds `summary.md` / `summary.csv` from `episodes.csv` without re-running the episodes. With a single run (an experiment folder holding one run, or a run folder), the std and CI are left empty.
 
 | Option | Default | |
 | --- | --- | --- |
@@ -124,7 +127,7 @@ Each run is first averaged per map, then over the maps of a group. Tables show t
 
 ## Evaluate a baseline algorithm
 
-`evaluate.py` also takes the name of a non-learned algorithm from `algo/` instead of a folder:
+`evaluate.py` also takes the name of a non-learned algorithm from `src/algo/` instead of a folder:
 
 ```bash
 python -m evaluate tremaux --n-agents 4   # writes runs/Baseline_tremaux/evaluation/
@@ -148,12 +151,12 @@ A drone whose move was blocked by another drone takes a random legal move with p
 | `--n-agents` / `--view-range` | 4 / 3 | environment of the algorithm |
 | `--experiment` | `Baseline_<algo>` | output folder in `runs/` |
 
-To add an algorithm, subclass `algo.base.Algorithm`: `reset()` initialises its memory after the environment reset, `decide(td)` returns one action per drone (`(num_envs, n_agents)`, same egocentric actions as the policies) and can read the environment through `self.env`. Then register it in `ALGORITHMS` in `algo/__init__.py`.
+To add an algorithm, subclass `src.algo.base.Algorithm`: `reset()` initialises its memory after the environment reset, `decide(td)` returns one action per drone (`(num_envs, n_agents)`, same egocentric actions as the policies) and can read the environment through `self.env`. Then register it in `ALGORITHMS` in `algo/__init__.py`.
 
 ## Play the environment by hand
 
 ```bash
-python -m play --map old_envs/env_cross.csv --n-agents 2 --obs
+python -m src.play --map old_envs/env_cross.csv --n-agents 2 --obs
 ```
 
 Type one key per drone, relative to its heading (`z`/`w` forward, `q`/`a` left, `d` right, `s` back, `.` to stay), e.g. `d.` turns drone 0
@@ -175,10 +178,11 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest
 
 | File | Content |
 | --- | --- |
-| `tunnel_map.py` | Load a CSV map. First line: start column, start row, map diameter; then one row per line (`1` wall, `0` tunnel) |
-| `tunnel_env.py` | Vectorised TorchRL environment |
-| `benchmarl_task.py` | Plugs the environment into BenchMARL |
+| `src/tunnel_map.py` | Load a CSV map. First line: start column, start row, map diameter; then one row per line (`1` wall, `0` tunnel) |
+| `src/tunnel_env.py` | Vectorised TorchRL environment |
+| `src/simulation/` | Environment logic, one module per problem: geometry, movement, perception, communication, rendering |
+| `src/benchmarl_task.py` | Plugs the environment into BenchMARL, and trains the speaker (`SpeakerTrainer`) |
 | `train.py` | Training script |
 | `evaluate.py` | Evaluate the runs of an experiment or a baseline algorithm, with GIFs |
-| `algo/` | Non-learned baseline algorithms (random, wall following, Trémaux, frontiers) |
-| `report.py` | CSV, summary and plots of an evaluation |
+| `src/algo/` | Non-learned baseline algorithms (random, wall following, Trémaux, frontiers) |
+| `src/report.py` | CSV, summary and plots of an evaluation |

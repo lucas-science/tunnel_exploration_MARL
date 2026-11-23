@@ -3,7 +3,7 @@ from __future__ import annotations
 import torch
 from tensordict import TensorDictBase
 
-from tunnel_env import GROUP, TunnelEnv
+from src.tunnel_env import GROUP, TunnelEnv
 
 OFFSET_TO_ACTION = torch.tensor([1, 3, 4, 2])
 ESCAPE_PROBABILITY = 0.5

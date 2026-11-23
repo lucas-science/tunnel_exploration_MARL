@@ -6,8 +6,8 @@ import torch
 from tensordict import TensorDict, TensorDictBase
 from torchrl.envs.utils import check_env_specs
 
-from tunnel_env import GROUP, HEADINGS, TunnelEnv
-from tunnel_map import TunnelMap, map_names
+from src.tunnel_env import GROUP, HEADINGS, TunnelEnv
+from src.tunnel_map import TunnelMap, map_names
 
 SMALL_MAP_CSV = """\
 2,1,4,,
@@ -373,3 +373,60 @@ def test_hot_vector(small_map):
     plain.reset()
     plain_obs = face(plain, UP)[GROUP, "observation"]
     assert torch.equal(obs[..., : rays_size + 1], plain_obs)
+
+
+CROSS_CSV = """\
+3,5,6
+1,1,1,1,1,1,1
+1,1,1,0,1,1,1
+1,0,0,0,0,0,1
+1,1,1,0,1,1,1
+1,1,1,0,1,1,1
+1,1,1,0,1,1,1
+1,1,1,1,1,1,1
+"""
+
+
+@pytest.fixture
+def cross_map(tmp_path):
+    path = tmp_path / "cross.csv"
+    path.write_text(CROSS_CSV, encoding="utf-8")
+    return TunnelMap.from_csv(path)
+
+
+def diagonals_of(env, obs):
+    start = env.rays_size
+    return obs[start : start + env.diagonal_size].view(2, 2).tolist()
+
+
+def test_diagonal_view_adds_four_inputs(cross_map):
+    env = TunnelEnv(cross_map, n_agents=1, diagonal_view=True)
+    assert env.obs_size == env.rays_size + 4 + 1
+    check_env_specs(env)
+
+
+def test_diagonal_view_sees_side_openings_at_ray_end(cross_map):
+    env = TunnelEnv(cross_map, n_agents=1, view_range=3, diagonal_view=True)
+    env.reset()
+    obs = face(env, UP)[GROUP, "observation"][0, 0]
+    assert diagonals_of(env, obs) == [[0, 0], [0, 0]]
+
+    env = TunnelEnv(cross_map, n_agents=1, view_range=2, diagonal_view=True)
+    env.reset()
+    obs = face(env, UP)[GROUP, "observation"][0, 0]
+    assert diagonals_of(env, obs) == [[1, 0], [1, 0]]
+
+
+def test_diagonal_view_is_blocked_when_ray_end_is_blocked(cross_map):
+    env = TunnelEnv(cross_map, n_agents=1, view_range=3, diagonal_view=True)
+    env.reset()
+    obs = face(env, EAST)[GROUP, "observation"][0, 0]
+    assert diagonals_of(env, obs) == [[1, 0], [1, 0]]
+
+
+def test_diagonal_view_sees_drones(cross_map):
+    env = TunnelEnv(cross_map, n_agents=2, view_range=3, diagonal_view=True)
+    env.reset()
+    env.positions[0, 1] = torch.tensor([2, 4]) + env.view_range
+    obs = face(env, UP)[GROUP, "observation"][0, 0]
+    assert diagonals_of(env, obs) == [[0, 0], [0, 1]]

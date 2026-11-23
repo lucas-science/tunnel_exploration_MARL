@@ -5,8 +5,8 @@ import argparse
 import torch
 from tensordict import TensorDict
 
-from tunnel_env import ACTIONS, GROUP, HEADINGS, TunnelEnv
-from tunnel_map import TunnelMap
+from src.tunnel_env import ACTIONS, GROUP, HEADINGS, TunnelEnv
+from src.tunnel_map import TunnelMap
 
 KEYS = {
     ".": "stay",
@@ -55,6 +55,7 @@ def main() -> None:
         "--reward-mode", choices=["grouped", "mixed"], default="grouped"
     )
     parser.add_argument("--obs", action="store_true")
+    parser.add_argument("--diagonal-view", action="store_true")
     args = parser.parse_args()
 
     env = TunnelEnv(
@@ -63,6 +64,7 @@ def main() -> None:
         view_range=args.view_range,
         max_steps=args.max_steps,
         reward_mode=args.reward_mode,
+        diagonal_view=args.diagonal_view,
     )
     td = env.reset()
     show_obs, total = args.obs, 0.0

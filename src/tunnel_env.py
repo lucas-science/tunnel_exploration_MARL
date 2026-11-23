@@ -11,16 +11,35 @@ from torchrl.data import Bounded, Categorical, Composite, TensorSpec, Unbounded
 from torchrl.data.utils import DEVICE_TYPING
 from torchrl.envs import EnvBase
 
-from tunnel_map import TunnelMap
+from src.simulation import perception, rendering
+from src.simulation.communication import Communication
+from src.simulation.geometry import (
+    ACTIONS,
+    CELL_FEATURES,
+    DIAGONALS,
+    DIRECTIONS,
+    HEADINGS,
+    TURNS,
+    VIEW_DIRECTIONS,
+    drone_counts,
+    relative_steps,
+)
+from src.simulation.movement import resolve_moves
+from src.tunnel_map import TunnelMap
+
+__all__ = [
+    "ACTIONS",
+    "CELL_FEATURES",
+    "DIAGONALS",
+    "DIRECTIONS",
+    "GROUP",
+    "HEADINGS",
+    "TURNS",
+    "VIEW_DIRECTIONS",
+    "TunnelEnv",
+]
 
 GROUP = "drone"
-
-HEADINGS = ("up", "right", "down", "left")
-DIRECTIONS = torch.tensor([[-1, 0], [0, 1], [1, 0], [0, -1]])
-ACTIONS = ("stay", "forward", "left", "right", "back")
-TURNS = torch.tensor([0, 3, 1, 2])
-VIEW_DIRECTIONS = ACTIONS[1:]
-CELL_FEATURES = ("blocked", "drone")
 
 
 class TunnelEnv(EnvBase):
@@ -38,6 +57,10 @@ class TunnelEnv(EnvBase):
         device: DEVICE_TYPING = "cpu",
         hot_vector: bool = False,
         global_state: bool = False,
+        communication: bool = False,
+        communication_range: int = 6,
+        message_noise: float = 0.0,
+        diagonal_view: bool = False,
     ) -> None:
         if view_range < 1:
             raise ValueError("view_range must be >= 1")
@@ -53,8 +76,21 @@ class TunnelEnv(EnvBase):
         self.hot_vector = hot_vector
         self.fixed_maps = False
         self.global_state = global_state
+        self.diagonal_view = diagonal_view
         self.rays_size = len(VIEW_DIRECTIONS) * view_range * len(CELL_FEATURES)
-        self.obs_size = self.rays_size + 1 + (n_agents if hot_vector else 0)
+        self.diagonal_size = len(DIAGONALS) * len(CELL_FEATURES) if diagonal_view else 0
+        self.obs_size = (
+            self.rays_size
+            + self.diagonal_size
+            + 1
+            + (n_agents if hot_vector else 0)
+            + (len(VIEW_DIRECTIONS) if communication else 0)
+        )
+        self.comm = (
+            Communication(self.obs_size, communication_range, message_noise, device)
+            if communication
+            else None
+        )
 
         self.set_maps(maps)
         self._make_specs()
@@ -101,6 +137,8 @@ class TunnelEnv(EnvBase):
         self.turns = TURNS.to(device)
         self.distances = torch.arange(1, self.view_range + 1, device=device)
         self.agent_ids = torch.eye(a, dtype=torch.bool, device=device)
+        if self.comm is not None:
+            self.comm.allocate(n, a, self.obs_size, device)
 
     def _per_agent(self, key: str, spec: TensorSpec) -> Composite:
         n, a = self.num_envs, self.n_agents
@@ -119,6 +157,12 @@ class TunnelEnv(EnvBase):
         self.observation_spec[GROUP]["action_mask"] = Categorical(
             2, shape=per_agent + (len(ACTIONS),), dtype=torch.bool, device=dev
         )
+        if self.comm is not None:
+            obs_spec = self.observation_spec[GROUP, "observation"]
+            self.observation_spec[GROUP]["prev_observation"] = obs_spec.clone()
+            self.observation_spec[GROUP]["routing"] = Bounded(
+                0.0, 1.0, shape=per_agent + (a, len(VIEW_DIRECTIONS)), device=dev
+            )
         if self.global_state:
             self.state_shape = (*self.map_walls.shape[1:], 3)
             self.observation_spec["state"] = Categorical(
@@ -145,7 +189,10 @@ class TunnelEnv(EnvBase):
             to_reset = tensordict.get("_reset").view(-1)
         else:
             to_reset = torch.ones(self.num_envs, dtype=torch.bool, device=self.device)
-        self._reset_envs(to_reset.nonzero().squeeze(-1))
+        idx = to_reset.nonzero().squeeze(-1)
+        self._reset_envs(idx)
+        if self.comm is not None:
+            self.comm.restart_from(idx, self._observations())
 
         not_done = torch.zeros(self.num_envs, 1, dtype=torch.bool, device=self.device)
         out = self._observation_output()
@@ -174,10 +221,19 @@ class TunnelEnv(EnvBase):
         self.n_steps[idx] = 0
         self.patience[idx] = self.map_diameters[map_ids]
         self.steps_without_discovery[idx] = 0
+        if self.comm is not None:
+            self.comm.clear(idx)
 
     def _step(self, tensordict: TensorDictBase) -> TensorDict:
         actions = tensordict.get((GROUP, "action")).long()
+        if self.comm is not None:
+            messages = self.comm.emit(self.rng)
         new_cells = self._move_agents(actions)
+        if self.comm is not None:
+            self.comm.propagate(
+                messages, self.walls, self.positions, self.headings,
+                self.directions, self.turns,
+            )
         rewards = self._rewards(new_cells)
         self.n_steps += 1
         discovered = new_cells.sum(-1) > 0
@@ -201,34 +257,11 @@ class TunnelEnv(EnvBase):
         return out
 
     def _move_agents(self, actions: torch.Tensor) -> torch.Tensor:
+        self.positions, self.headings = resolve_moves(
+            self.walls, self.positions, self.headings, actions,
+            self.directions, self.turns, self.rng,
+        )
         env = self.env_index[:, None]
-        wants_to_move = actions > 0
-        direction = (self.headings + self.turns[(actions - 1).clamp(min=0)]) % 4
-        step = torch.where(wants_to_move[..., None], self.directions[direction], 0)
-        target = self.positions + step
-
-        is_hiting_wall = self.walls[env, target[..., 0], target[..., 1]]
-        can_move = wants_to_move & ~is_hiting_wall
-
-        is_other_drone = ~self.agent_ids
-        targets_cell_of = (target[:, :, None] == self.positions[:, None]).all(-1)
-        targeted_by = targets_cell_of.transpose(1, 2)
-        is_swapping = (targets_cell_of & targeted_by & is_other_drone).any(-1)
-        can_move &= ~is_swapping
-
-        priority = torch.rand(self.num_envs, self.n_agents, generator=self.rng)
-        priority = priority.to(self.device)
-        other_has_priority = priority[:, None, :] > priority[:, :, None]
-
-        for _ in range(self.n_agents):
-            final_cell = torch.where(can_move[..., None], target, self.positions)
-            same_final_cell = (final_cell[:, :, None] == final_cell[:, None]).all(-1)
-            other_wins = ~can_move[:, None, :] | other_has_priority
-            is_cell_taken = (same_final_cell & is_other_drone & other_wins).any(-1)
-            can_move &= ~is_cell_taken
-        
-        self.positions = torch.where(can_move[..., None], target, self.positions)
-        self.headings = torch.where(can_move, direction, self.headings)
         rows, cols = self.positions[..., 0], self.positions[..., 1]
         new_cells = (~self.explored[env, rows, cols]).float()
         self.explored[env, rows, cols] = True
@@ -252,40 +285,32 @@ class TunnelEnv(EnvBase):
         return explored_tunnels / self.n_tunnels
 
     def _drone_counts(self) -> torch.Tensor:
-        n = self.num_envs
-        _, height, width = self.walls.shape
-        rows, cols = self.positions[..., 0], self.positions[..., 1]
-        counts = torch.zeros(n, height * width, dtype=torch.long, device=self.device)
-        counts.scatter_add_(1, rows * width + cols, torch.ones_like(rows))
-        return counts.view(n, height, width)
-
-    def _observations(self) -> torch.Tensor:
-        drone_counts = self._drone_counts()
-        env = self.env_index[:, None, None, None]
-        offsets = self._relative_steps()[..., None, :] * self.distances[:, None]
-        cells = self.positions[:, :, None, None, :] + offsets
-        rows, cols = cells[..., 0], cells[..., 1]
-
-        blocked = self.walls[env, rows, cols].to(torch.uint8).cummax(-1).values.bool()
-        drones = (drone_counts[env, rows, cols] > 0) & ~blocked
-        rays = torch.stack([blocked, drones], dim=-1).flatten(2)
-
-        rows, cols = self.positions[..., 0], self.positions[..., 1]
-        shares_cell = drone_counts[self.env_index[:, None], rows, cols] > 1
-        parts = [rays, shares_cell.unsqueeze(-1)]
-        if self.hot_vector:
-            parts.append(self.agent_ids.expand(self.num_envs, -1, -1))
-        return torch.cat(parts, dim=-1).float()
+        return drone_counts(self.positions, *self.walls.shape[1:])
 
     def _relative_steps(self) -> torch.Tensor:
-        return self.directions[(self.headings[..., None] + self.turns) % 4]
+        return relative_steps(self.directions, self.turns, self.headings)
+
+    def _observations(self) -> torch.Tensor:
+        counts = self._drone_counts()
+        steps = self._relative_steps()
+        seen, ray_end, end_blocked = perception.rays(
+            self.walls, self.positions, steps, self.distances, counts
+        )
+        parts = [seen]
+        if self.diagonal_view:
+            parts.append(
+                perception.diagonal_cells(self.walls, ray_end, end_blocked, steps, counts)
+            )
+        parts.append(perception.shares_cell(self.positions, counts).unsqueeze(-1))
+        if self.hot_vector:
+            parts.append(self.agent_ids.expand(self.num_envs, -1, -1))
+        parts = [p.float() for p in parts]
+        if self.comm is not None:
+            parts.append(self.comm.messages_received_by_drones)
+        return torch.cat(parts, dim=-1)
 
     def _action_masks(self) -> torch.Tensor:
-        env = self.env_index[:, None, None]
-        targets = self.positions[:, :, None] + self._relative_steps()
-        free = ~self.walls[env, targets[..., 0], targets[..., 1]]
-        stay = torch.ones_like(free[..., :1])
-        return torch.cat([stay, free], dim=-1)
+        return perception.action_masks(self.walls, self.positions, self._relative_steps())
 
     def _global_map(self) -> torch.Tensor:
         if self.walls.shape[1:] != self.state_shape[:2]:
@@ -296,20 +321,17 @@ class TunnelEnv(EnvBase):
 
     def _observation_output(self) -> TensorDict:
         coverage = self.coverage().float()[:, None].expand(-1, self.n_agents)
-        out = TensorDict(
+        group = TensorDict(
             {
-                GROUP: TensorDict(
-                    {
-                        "observation": self._observations(),
-                        "action_mask": self._action_masks(),
-                        "info": {"coverage": coverage},
-                    },
-                    batch_size=(self.num_envs, self.n_agents),
-                )
+                "observation": self._observations(),
+                "action_mask": self._action_masks(),
+                "info": {"coverage": coverage},
             },
-            batch_size=self.batch_size,
-            device=self.device,
+            batch_size=(self.num_envs, self.n_agents),
         )
+        if self.comm is not None:
+            group.update(self.comm.outputs(group["observation"]))
+        out = TensorDict({GROUP: group}, batch_size=self.batch_size, device=self.device)
         if self.global_state:
             out["state"] = self._global_map()
         return out
@@ -320,33 +342,10 @@ class TunnelEnv(EnvBase):
     def snapshot(
         self, env_index: int = 0
     ) -> tuple[npt.NDArray[np.bool_], npt.NDArray[np.bool_], npt.NDArray[np.int64]]:
-        pad = self.view_range
-        h, w = self.map_shapes[int(self.map_ids[env_index])]
-        walls = self.walls[env_index, pad : pad + h, pad : pad + w].cpu().numpy()
-        explored = self.explored[env_index, pad : pad + h, pad : pad + w].cpu().numpy()
-        positions = self.agent_positions()[env_index].cpu().numpy()
-        return walls, explored, positions
+        return rendering.snapshot(self, env_index)
 
     def render(self, env_index: int = 0) -> str:
-        walls, explored, positions = self.snapshot(env_index)
-        chars = np.where(walls, "#", np.where(explored, ".", " "))
-        for i, (row, col) in enumerate(positions):
-            chars[row, col] = "+" if str(chars[row, col]).isdigit() else str(i % 10)
-        return "\n".join("".join(line) for line in chars)
+        return rendering.render(self, env_index)
 
     def describe_observation(self, obs: torch.Tensor) -> str:
-        rays = obs[: self.rays_size].view(
-            len(VIEW_DIRECTIONS), self.view_range, len(CELL_FEATURES)
-        )
-        lines = []
-        for direction, ray in zip(VIEW_DIRECTIONS, rays, strict=True):
-            blocked, drone = ray.bool().unbind(-1)
-            cells = [
-                "#" if b else "D" if d else "."
-                for b, d in zip(blocked, drone, strict=True)
-            ]
-            lines.append(f"{direction:>5}: {''.join(cells)}")
-        lines.append(f"shares cell: {bool(obs[self.rays_size])}")
-        if self.hot_vector:
-            lines.append(f"agent id: {int(obs[self.rays_size + 1 :].argmax())}")
-        return "\n".join(lines)
+        return perception.describe_observation(self, obs)
