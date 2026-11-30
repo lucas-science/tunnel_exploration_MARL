@@ -13,34 +13,16 @@ Two map sets, `envs/small_maps/` (every map 15×15, used for training by default
 | `<set>/train/` | 70 / 72 | training |
 | `<set>/val/` | 14 / 14 (2 per train family) | evaluation during training, hyperparameter and reward tuning |
 | `<set>/test/` | 15 / 15 | final evaluation only, never used to tune anything. The 7 train families plus 8 unseen ones (spiral, binary tree, tiny dead end, ...), one map each, with the same file names in both sets |
-| `envs/old_envs/` | 6 | first hand-made maps |
-
 `<set>/catalog.csv` describes every map and its split.
 
-## What each network sees
-
-Each drone has a heading: its actions are `stay`, `forward`, `left`, `right`, `back`, relative to it. The heading becomes the direction of the drone's last actual move, and is drawn at random for each drone at the start of an episode.
-
-Training is centralised, execution is decentralised:
-
-| Network | Input | Used at inference |
-| --- | --- | --- |
-| Actor | 4 rays of `--view-range` cells (`blocked`, `drone`) pointing forward, left, right and back relative to the drone's heading, shared-cell flag, optional drone ID. It never sees which cells were explored | yes |
-| MAPPO critic | global map as an image (`walls`, `explored`, `drones`), through a CNN | no |
-
-Other algorithms use the actor observations only.
 
 ## Train
 
 ```bash
-python -m train
-# full GPU, about 2× faster
-python -m train \
-    --sampling-device cuda --n-envs 512 --frames-per-batch 25600 --eval-interval 204800
-# with the drone ID and a checkpoint every 8 iterations
 python -m train --sampling-device cuda \
-    --n-envs 512 --frames-per-batch 25600 --eval-interval 204800 \
-    --checkpoint-interval 204800 --hot-vector
+    --n-envs 512 --frames-per-batch 25600 --frames 5120000 \
+    --eval-interval 204800 --checkpoint-interval 512000 \
+    --seed 0 1 2 3 4 --experiment <experiment>
 ```
 
 `--frames-per-batch` must be a multiple of `--n-envs`, and `--eval-interval` /
@@ -87,32 +69,8 @@ tensorboard --logdir runs # Open http://localhost:6006.
 Put the runs of one experiment in the same folder, one training seed per run:
 
 ```bash
-python -m train --experiment Experience1 --seed 0 1 2 3 4   # one run per seed, one after the other
-python -m evaluate runs/Experience1 --maps small_maps/val big_maps/val
+python -m evaluate runs/<Experience>
 ```
-
-Each run is played in two modes, `greedy` (most likely action) and `stochastic`
-(sampled action). An episode ends when every reachable cell is explored, or when no new cell is found for
-`--patience` × the map diameter steps (`--max-steps` is only a safety cap). Coverage is
-measured on the cells reachable from the start. Results go to
-`runs/Experience1/evaluation/` (or `runs/<run>/evaluation/` when given a single run):
-
-Results are split by map set (`small_maps`, `big_maps`: the first folder of the map path), since a policy can behave very differently on larger maps.
-
-| File | Content |
-| --- | --- |
-| `summary.md` / `summary.csv` | an overview with the three metrics of each map set side by side, then for each set, per mode, over all maps then per map family: final coverage, share of episodes reaching 100 % and 90 %, and steps to reach 90 % coverage (exploration speed, averaged over the episodes that reach 90 %) |
-| `coverage_curve.csv` | mean coverage per step per mode and group, with its 95 % CI |
-| `coverage_per_map.csv` | mean coverage per step for each run, mode and map |
-| `episodes.csv` | length, final coverage, solved flag, steps to 100 % and steps to 90 % (empty if never reached) of every episode |
-| `plots/<set>/coverage.png` | mean coverage per step over all maps, mean ± std band over runs, log step axis |
-| `plots/<set>/coverage_by_family.png` | the same curve, one panel per map family |
-| `plots/<set>/final_coverage.png` | final coverage per map family and mode, bars with ± std over runs |
-| `<run>/evaluation/animation/<set>/<family>/<map>_<mode>.gif` | one per family and mode of the `--gif-maps` sets (first episode of the family's first map): map, drone trails and coverage curve, cut 10 steps after the last discovery |
-
-Each run is first averaged per map, then over the maps of a group. Tables show the mean ± standard deviation over runs (`summary.csv` also keeps the Student 95 % CI, used by the plots).
-`python -m src.report runs/<experiment>/evaluation` rebuilds `summary.md` / `summary.csv` from `episodes.csv` without re-running the episodes. With a single run (an experiment folder holding one run, or a run folder), the std and CI are left empty.
-
 | Option | Default | |
 | --- | --- | --- |
 | `--maps` | `small_maps/val big_maps/val` | maps or folders, relative to `envs/`. Use `test` maps only for the final evaluation |
@@ -123,7 +81,34 @@ Each run is first averaged per map, then over the maps of a group. Tables show t
 | `--fps` | 5 | GIF speed |
 | `--no-gif` | off | skip the GIFs. Otherwise they are written for the first run only (seed 0) |
 | `--gif-maps` | `small_maps` | map sets that get GIFs (one per family and mode) |
-| `--workers` | 8 | parallel processes. Each (run, mode) pair is split into chunks of maps so that a single run or a baseline also uses every worker; the GIFs are rendered in the same pool |
+| `--no-signal` | off | do not draw the signal in the GIFs. Otherwise, for runs trained with `--communication`, each drone's signal area is drawn in its colour, more opaque as its message is higher, with the message value next to the drone |
+| `--gif-max-frames` | 500 | frames per GIF at most. Longer episodes are evenly subsampled (trails and coverage curve stay complete) |
+| `--workers` | 8 | upper bound on the parallel processes, lowered to fit the memory budget (~1.2 GB per worker, plus room for one GIF). Each (run, mode) pair is split into chunks of maps so that a single run or a baseline also uses every worker; the GIFs are rendered in the same pool |
+| `--memory-fraction` | 0.7 | share of the memory available at launch that the evaluation may use. It caps the workers and how many GIFs are rendered at once |
+
+Each run is played in two modes, `greedy` (most likely action) and `stochastic`
+(sampled action). An episode ends when every reachable cell is explored, or when no new cell is found for
+`--patience` × the map diameter steps (`--max-steps` is only a safety cap). Coverage is
+measured on the cells reachable from the start. Results go to
+`runs/Experience1/evaluation/` (or `runs/<run>/evaluation/` when given a single run):
+
+Results are split by map set (`small_maps`, `big_maps`: the first folder of the map path), since a policy can behave very differently on larger maps.
+
+| Output files | Content |
+| --- | --- |
+| `summary.md` / `summary.csv` | an overview with the three metrics of each map set side by side, then for each set, per mode, over all maps then per map family: final coverage, share of episodes reaching 100 % and 90 %, and steps to reach 90 % coverage (exploration speed, averaged over the episodes that reach 90 %) |
+| `coverage_curve.csv` | mean coverage per step per mode and group, with its 95 % CI |
+| `coverage_per_map.csv` | mean coverage per step for each run, mode and map |
+| `episodes.csv` | length, final coverage, solved flag, steps to 100 % and steps to 90 % (empty if never reached) of every episode |
+| `plots/<set>/coverage.png` | mean coverage per step over all maps, mean ± std band over runs, log step axis |
+| `plots/<set>/coverage_by_family.png` | the same curve, one panel per map family |
+| `plots/<set>/final_coverage.png` | final coverage per map family and mode, bars with ± std over runs |
+| `<run>/evaluation/animation/<set>/<family>/<map>_<mode>.gif` | one per family and mode of the `--gif-maps` sets (first episode of the family's first map): map, drone trails, signal of each drone (communication runs) and coverage curve, cut 10 steps after the last discovery |
+
+Each run is first averaged per map, then over the maps of a group. Tables show the mean ± standard deviation over runs (`summary.csv` also keeps the Student 95 % CI, used by the plots).
+`python -m src.report runs/<experiment>/evaluation` rebuilds `summary.md` / `summary.csv` from `episodes.csv` without re-running the episodes. With a single run (an experiment folder holding one run, or a run folder), the std and CI are left empty.
+
+
 
 ## Evaluate a baseline algorithm
 
@@ -136,6 +121,11 @@ python -m evaluate tremaux --n-agents 4   # writes runs/Baseline_tremaux/evaluat
 The algorithm plays the same maps, episodes, seed, collisions and coverage measure as the policies, in a single mode `baseline`, and produces the same files (GIFs in `evaluation/animation/`).
 A drone whose move was blocked by another drone takes a random legal move with probability 0.5, so that two drones facing each other in a corridor do not stay stuck.
 
+| Option | Default | |
+| --- | --- | --- |
+| `--n-agents` / `--view-range` | 4 / 3 | environment of the algorithm |
+| `--experiment` | `Baseline_<algo>` | output folder in `runs/` |
+
 | Algorithm | Behaviour |
 | --- | --- |
 | `random` | uniform legal move, `stay` only when no move is possible (Q1 reference) |
@@ -146,10 +136,7 @@ A drone whose move was blocked by another drone takes a random legal move with p
 | `frontier` | goes to the nearest known cell it has not visited, along known cells; each drone only knows what it has seen with its 4 rays (Q2 individual map baseline) |
 | `frontier_shared` | the same with a map shared by the whole fleet (Q2 shared map baseline) |
 
-| Option | Default | |
-| --- | --- | --- |
-| `--n-agents` / `--view-range` | 4 / 3 | environment of the algorithm |
-| `--experiment` | `Baseline_<algo>` | output folder in `runs/` |
+
 
 To add an algorithm, subclass `src.algo.base.Algorithm`: `reset()` initialises its memory after the environment reset, `decide(td)` returns one action per drone (`(num_envs, n_agents)`, same egocentric actions as the policies) and can read the environment through `self.env`. Then register it in `ALGORITHMS` in `algo/__init__.py`.
 

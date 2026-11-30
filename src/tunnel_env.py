@@ -344,6 +344,11 @@ class TunnelEnv(EnvBase):
     ) -> tuple[npt.NDArray[np.bool_], npt.NDArray[np.bool_], npt.NDArray[np.int64]]:
         return rendering.snapshot(self, env_index)
 
+    def signal_snapshot(
+        self, env_index: int = 0
+    ) -> tuple[npt.NDArray[np.float32], npt.NDArray[np.bool_]] | None:
+        return rendering.signal_snapshot(self, env_index)
+
     def render(self, env_index: int = 0) -> str:
         return rendering.render(self, env_index)
 

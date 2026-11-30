@@ -26,6 +26,47 @@ def received_signals(routing: torch.Tensor, messages: torch.Tensor) -> torch.Ten
     return (routing * messages[..., None, :, None]).amax(-2)
 
 
+def _spread(reach: torch.Tensor, free: torch.Tensor, steps: int) -> torch.Tensor:
+    for _ in range(steps):
+        grown = reach.clone()
+        grown[..., 1:, :] |= reach[..., :-1, :]
+        grown[..., :-1, :] |= reach[..., 1:, :]
+        grown[..., :, 1:] |= reach[..., :, :-1]
+        grown[..., :, :-1] |= reach[..., :, 1:]
+        reach = grown & free
+    return reach
+
+
+def _distances(reach: torch.Tensor, free: torch.Tensor, steps: int) -> torch.Tensor:
+    distance = torch.where(reach, 1.0, torch.inf)
+    for step in range(steps):
+        grown = _spread(reach, free, 1)
+        distance = torch.where(grown & ~reach, step + 2.0, distance)
+        reach = grown
+    return distance
+
+
+def _own_cells(walls: torch.Tensor, positions: torch.Tensor) -> torch.Tensor:
+    n, a = positions.shape[:2]
+    own_cell = torch.zeros(n, a, *walls.shape[1:], dtype=torch.bool, device=walls.device)
+    env, agent = torch.arange(n, device=walls.device)[:, None], torch.arange(a, device=walls.device)
+    own_cell[env, agent, positions[..., 0], positions[..., 1]] = True
+    return own_cell
+
+
+def signal_reach(
+    walls: torch.Tensor, positions: torch.Tensor, directions: torch.Tensor, communication_range: int
+) -> torch.Tensor:
+    n, a = positions.shape[:2]
+    device = walls.device
+    env, agent = torch.arange(n, device=device)[:, None], torch.arange(a, device=device)
+    free = ~walls[:, None] & ~_own_cells(walls, positions)
+    neighbors = positions[:, :, None] + directions
+    reach = torch.zeros(n, a, *walls.shape[1:], dtype=torch.bool, device=device)
+    reach[env[..., None], agent[:, None], neighbors[..., 0], neighbors[..., 1]] = True
+    return _spread(reach & free, free, communication_range - 1)
+
+
 def signal_routing(
     walls: torch.Tensor,
     positions: torch.Tensor,
@@ -36,31 +77,33 @@ def signal_routing(
 ) -> torch.Tensor:
     n, a = headings.shape
     device = walls.device
-    rows, cols = positions[..., 0], positions[..., 1]
-    env, agent = torch.arange(n, device=device)[:, None], torch.arange(a, device=device)
+    r = communication_range
+    size = 2 * r + 1
+    env = torch.arange(n, device=device)
+    padded = torch.nn.functional.pad(walls, (r, r, r, r), value=True)
+    window = torch.arange(size, device=device)
+    rows = positions[..., 0, None, None] + window[:, None]
+    cols = positions[..., 1, None, None] + window
+    free = ~padded[env[:, None, None, None], rows, cols]
+    free[:, :, r, r] = False
+    free = free[:, :, None]
 
-    own_cell = torch.zeros(n, a, *walls.shape[1:], dtype=torch.bool, device=device)
-    own_cell[env, agent, rows, cols] = True
-    free = (~walls[:, None] & ~own_cell)[:, :, None]
+    neighbors = r + directions
+    reach = torch.zeros(n, a, 4, size, size, dtype=torch.bool, device=device)
+    reach[:, :, torch.arange(4, device=device), neighbors[:, 0], neighbors[:, 1]] = True
+    distance = _distances(reach & free, free, r - 1)
 
-    neighbors = positions[:, :, None] + directions
-    reach = torch.zeros(n, a, 4, *walls.shape[1:], dtype=torch.bool, device=device)
-    reach[
-        env[..., None], agent[:, None], torch.arange(4, device=device),
-        neighbors[..., 0], neighbors[..., 1],
-    ] = True
-    reach &= free
-    for _ in range(communication_range - 1):
-        grown = reach.clone()
-        grown[..., 1:, :] |= reach[..., :-1, :]
-        grown[..., :-1, :] |= reach[..., 1:, :]
-        grown[..., :, 1:] |= reach[..., :, :-1]
-        grown[..., :, :-1] |= reach[..., :, 1:]
-        reach = grown & free
-
-    absolute = reach[env[..., None], agent[:, None], :, rows[:, None], cols[:, None]]
+    offset = positions[:, None] - positions[:, :, None] + r
+    inside = ((offset >= 0) & (offset < size)).all(-1)
+    offset = offset.clamp(0, size - 1)
+    agent = torch.arange(a, device=device)
+    absolute = distance[
+        env[:, None, None], agent[:, None], :, offset[..., 0], offset[..., 1]
+    ].masked_fill(~inside[..., None], torch.inf)
     relative = (headings[..., None] + turns) % 4
-    return absolute.gather(-1, relative[:, :, None].expand(-1, -1, a, -1)).float()
+    distance = absolute.gather(-1, relative[:, :, None].expand(-1, -1, a, -1))
+    nearest = distance == distance.amin(-2, keepdim=True)
+    return (nearest & distance.isfinite()).float()
 
 
 class Communication(nn.Module):
@@ -76,6 +119,7 @@ class Communication(nn.Module):
         d = len(VIEW_DIRECTIONS)
         self.routing = torch.zeros(n, a, a, d, device=device)
         self.messages_received_by_drones = torch.zeros(n, a, d, device=device)
+        self.messages = torch.zeros(n, a, device=device)
         self.last_observation = torch.zeros(n, a, obs_size, device=device)
         self.prev_observation = torch.zeros_like(self.last_observation)
 
@@ -85,6 +129,8 @@ class Communication(nn.Module):
         received = self.messages_received_by_drones.clone()
         received[idx] = 0
         self.messages_received_by_drones = received
+        self.messages = self.messages.clone()
+        self.messages[idx] = 0
 
     def restart_from(self, idx: torch.Tensor, observations: torch.Tensor) -> None:
         self.prev_observation = self.prev_observation.clone()
@@ -108,6 +154,7 @@ class Communication(nn.Module):
         turns: torch.Tensor,
     ) -> None:
         self.prev_observation = self.last_observation
+        self.messages = messages
         self.routing = signal_routing(
             walls, positions, headings, directions, turns, self.range
         )

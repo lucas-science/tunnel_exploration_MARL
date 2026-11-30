@@ -1,0 +1,395 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\newcommand{\og}{\guillemotleft~}\newcommand{\fg}{~\guillemotright}
+\usepackage{lmodern,amsmath,amssymb}
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage{tikz,booktabs,tabularx,xcolor,enumitem,pifont}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,decorations.pathreplacing}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\definecolor{actor}{HTML}{2E6FBA}
+\definecolor{speaker}{HTML}{E07B22}
+\definecolor{critic}{HTML}{7B3FA0}
+\definecolor{envc}{HTML}{6B6B6B}
+\definecolor{buf}{HTML}{2F9C5A}
+\definecolor{grad}{HTML}{C62828}
+\definecolor{wall}{HTML}{4A4A4A}
+
+\tikzset{
+  >={Stealth[length=2.4mm]},
+  neuron/.style={circle, draw=#1, fill=#1!15, line width=0.8pt, minimum size=5.5mm, inner sep=0pt},
+  neuron/.default=black,
+  conn/.style={draw=black!25, line width=0.3pt},
+  box/.style={rounded corners=3pt, draw, line width=0.9pt, align=center, inner sep=5pt, font=\small},
+  flow/.style={->, line width=0.9pt, black!70},
+  gradf/.style={->, line width=1.3pt, grad, dashed},
+  lab/.style={font=\footnotesize, align=center},
+}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Communication apprise entre drones}\\[4pt]
+{\large Le speaker expliqué pas à pas}
+\end{center}
+
+\section*{0. L'idée en une phrase}
+Le drone \textbf{A} envoie un nombre $m_A$ (son \og message \fg). Le drone \textbf{B} le reçoit au pas suivant et s'en sert pour choisir son déplacement. On veut que A apprenne \emph{quoi dire} pour que B joue mieux.
+
+\section*{1. Le vocabulaire}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Symbole} & \textbf{Nom} & \textbf{Ce que c'est concrètement} \\
+\midrule
+$A$, $B$ & drones & A est celui qui \emph{parle}, B celui qui \emph{écoute}. Tous les drones font les deux en même temps. \\
+$t$ & pas de temps & Un tour de simulation : tous les drones choisissent une action, puis l'environnement les fait bouger. \\
+$o_B(t)$ & observation de B & La liste de nombres que B \og voit \fg{} au pas $t$ (section 2). C'est l'\textbf{entrée} de ses réseaux. Avec $view\_range=3$ : 25 nombres, +4 pour le signal reçu. \\
+$a_B$ & action de B & Le déplacement choisi : 0 = rester, 1 = avancer, 2 = gauche, 3 = droite, 4 = reculer. \\
+$\pi_\theta$ & actor (politique) & Réseau de neurones : observation $\to$ probabilité de chaque action. \\
+$\theta$ & poids de l'actor & Tous les nombres réglables de l'actor. Apprendre = modifier $\theta$. \\
+$S_\varphi$ & speaker & Réseau de neurones : observation $\to$ message $m$. \\
+$\varphi$ & poids du speaker & Les nombres réglables du speaker. \\
+$m_A$ & message de A & Un nombre entre 0 et 1, sortie du speaker de A. \\
+$r_t$ & récompense & Note donnée par l'environnement à chaque pas (ex. +1 par nouvelle case explorée). \\
+$G_t$ & retour & Somme des récompenses \emph{futures} à partir de $t$ : \og combien on a gagné ensuite \fg. \\
+$V_\psi$ & critic & Réseau qui voit \emph{toute} la carte et prédit $G_t$ : \og combien on \emph{s'attend} à gagner \fg. \\
+$\hat A_B$ & avantage de B & $\hat A = G - V$ : \og a-t-on fait \emph{mieux} ou \emph{moins bien} que prévu ? \fg{} (section 4). \\
+$\log \pi_\theta(a_B\,|\,o_B)$ & log-probabilité & Le log de la probabilité que l'actor donnait à l'action $a_B$ réellement faite. \\
+$\mathcal L$ & loss & Un nombre qu'on cherche à rendre \emph{petit}. Chaque réseau a la sienne. \\
+gradient & & La direction dans laquelle bouger les poids pour faire baisser la loss. \\
+gelé & & On utilise un réseau sans modifier ses poids. \\
+buffer & & La mémoire où l'on range ce qui s'est passé pendant la collecte, pour apprendre ensuite. \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+\section*{2. Ce que voit un drone : l'observation $o_B$}
+
+B regarde dans 4 directions \emph{relatives à son cap} (devant, gauche, droite, derrière), jusqu'à 3 cases. Pour chaque case il note 2 choses : \og bloqué ? \fg{} et \og un drone ? \fg.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.62]
+  \foreach \x in {0,...,8} \foreach \y in {0,...,6} {
+    \fill[wall] (\x,\y) rectangle ++(1,1);
+  }
+  \foreach \c in {(1,3),(2,3),(3,3),(4,3),(5,3),(6,3),(7,3),(4,4),(4,5),(4,2),(4,1),(1,4),(1,5),(7,2),(7,1)} {
+    \fill[white] \c rectangle ++(1,1);
+  }
+  \draw[black!20] (0,0) grid (9,7);
+  \node[circle, fill=actor, text=white, font=\bfseries\small, inner sep=1.5pt] (B) at (4.5,3.5) {B};
+  \draw[->, line width=1.6pt, actor] (4.5,3.5) ++(0.35,0) -- ++(0.45,0);
+  \node[circle, fill=speaker, text=white, font=\bfseries\small, inner sep=1.5pt] (A) at (1.5,5.5) {A};
+  \foreach \i in {1,2,3} {\fill[actor, opacity=0.18] (4+\i,3) rectangle ++(1,1);}
+  \foreach \i in {1,2,3} {\fill[buf, opacity=0.18] (4,3+\i) rectangle ++(1,1);}
+  \foreach \i in {1,2,3} {\fill[critic, opacity=0.18] (4,3-\i) rectangle ++(1,1);}
+  \foreach \i in {1,2,3} {\fill[speaker, opacity=0.18] (4-\i,3) rectangle ++(1,1);}
+  \node[lab, right] at (9.2,5.6) {\textcolor{actor}{\textbf{devant}} (cap $\to$)};
+  \node[lab, right] at (9.2,4.8) {\textcolor{buf}{\textbf{gauche}} (haut)};
+  \node[lab, right] at (9.2,4.0) {\textcolor{critic}{\textbf{droite}} (bas)};
+  \node[lab, right] at (9.2,3.2) {\textcolor{speaker}{\textbf{derrière}}};
+  \node[lab, right, text width=5.2cm, align=left] at (9.2,1.6)
+     {Le signal de A part de A, suit le tunnel (pas à travers les murs) et arrive à B \textbf{par derrière}.};
+  \draw[speaker, line width=1.2pt, dashed, ->] (1.5,5.2) -- (1.5,3.5) -- (3.7,3.5);
+\end{tikzpicture}
+\end{center}
+
+Toutes ces informations sont mises bout à bout dans un vecteur de nombres :
+
+\begin{center}
+\begin{tikzpicture}[cell/.style={draw=black!50, minimum width=5.2mm, minimum height=6mm, font=\scriptsize, inner sep=0pt}]
+  \def\vals{0,0,0,0,1,0, 0,0,0,0,1,0, 0,0,0,0,1,0, 0,0,0,0,1,0}
+  \foreach \v [count=\i] in \vals {
+    \pgfmathsetmacro{\d}{int((\i-1)/6)}
+    \ifcase\d \def\col{actor}\or \def\col{buf}\or \def\col{critic}\or \def\col{speaker}\fi
+    \node[cell, fill=\col!15] (c\i) at (\i*0.52,0) {\v};
+  }
+  \node[cell, fill=black!8] (c25) at ({25*0.52+0.25},0) {0};
+  \foreach \v/\j in {0/26,0/27,0/28,0.3/29} {
+    \node[cell, fill=speaker!40, minimum width=6.5mm] (c\j) at ({\j*0.52+0.6+(\j-26)*0.12},0) {\v};
+  }
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (c1.south west) -- (c6.south east) node[midway, below=5pt, lab] {devant\\3 cases $\times$\\(bloqué, drone)};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (c7.south west) -- (c12.south east) node[midway, below=5pt, lab] {gauche};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (c13.south west) -- (c18.south east) node[midway, below=5pt, lab] {droite};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (c19.south west) -- (c24.south east) node[midway, below=5pt, lab] {derrière};
+  \node[lab, below=5pt of c25.south] {case\\partagée ?};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (c26.south west) -- (c29.south east) node[midway, below=5pt, lab, text=speaker] {\textbf{signal reçu}\\devant, gauche,\\droite, derrière};
+  \draw[decorate, decoration={brace, amplitude=5pt}] (c1.north west) -- (c29.north east) node[midway, above=6pt] {$o_B(t{+}1)$ : 29 nombres entre 0 et 1};
+\end{tikzpicture}
+\end{center}
+
+Ici le 0.3 en dernière position veut dire : \og un message de valeur 0.3 arrive \emph{par derrière} \fg. C'est \emph{tout} ce que B sait de A.
+
+\newpage
+\section*{3. Les trois réseaux, neurone par neurone}
+
+Un réseau de neurones est une fonction : des nombres entrent à gauche, chaque trait est multiplié par un poids, chaque cercle additionne ce qu'il reçoit puis applique une non-linéarité, et des nombres sortent à droite. \textbf{Apprendre = régler les poids.}
+
+\newcommand{\layer}[5]{%
+  \foreach \i in {1,...,#3} {
+    \node[neuron=#4] (#1-\i) at (#2, {(#3+1)/2*#5 - \i*#5}) {};
+  }
+}
+\newcommand{\connect}[4]{%
+  \foreach \i in {1,...,#2} \foreach \j in {1,...,#4} {\draw[conn] (#1-\i) -- (#3-\j);}
+}
+
+\subsection*{L'actor $\pi_\theta$ : \og où est-ce que je vais ? \fg}
+\begin{center}
+\begin{tikzpicture}
+  \layer{i}{0}{6}{black}{0.72}
+  \layer{h1}{2.6}{7}{actor}{0.62}
+  \layer{h2}{5.2}{7}{actor}{0.62}
+  \layer{o}{7.8}{5}{actor}{0.8}
+  \begin{scope}[on background layer]
+  \connect{i}{6}{h1}{7}\connect{h1}{7}{h2}{7}\connect{h2}{7}{o}{5}
+  \end{scope}
+  \node[lab, left=2mm of i-1] {rayon devant};
+  \node[lab, left=2mm of i-2] {\dots};
+  \node[lab, left=2mm of i-3] {case partagée};
+  \node[lab, left=2mm of i-4] {\textcolor{speaker}{signal devant}};
+  \node[lab, left=2mm of i-5] {\dots};
+  \node[lab, left=2mm of i-6] {\textcolor{speaker}{signal derrière}};
+  \foreach \n/\p [count=\k] in {rester/0.05,avancer/0.20,gauche/0.40,droite/0.25,reculer/0.10} {
+    \node[lab, right=2mm of o-\k, anchor=west] {\n\quad $\to$ \textbf{\p}};
+  }
+  \node[lab, above=3mm of i-1] {\textbf{entrée}\\$o_B$ (29)};
+  \node[lab, above=3mm of h1-1] {cachée};
+  \node[lab, above=3mm of h2-1] {cachée};
+  \node[lab, above=3mm of o-1] {\textbf{sortie}\\5 probabilités};
+  \node[lab, text width=4.2cm, align=left] at (12.4,-2.6) {On \emph{tire au hasard} selon ces probabilités : ici B a tiré \textbf{gauche}, donc $a_B = 2$.};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Le speaker $S_\varphi$ : \og qu'est-ce que je dis ? \fg}
+\begin{center}
+\begin{tikzpicture}
+  \layer{i}{0}{6}{black}{0.72}
+  \layer{h1}{2.6}{6}{speaker}{0.62}
+  \layer{h2}{5.2}{6}{speaker}{0.62}
+  \layer{o}{7.8}{1}{speaker}{0.8}
+  \begin{scope}[on background layer]
+  \connect{i}{6}{h1}{6}\connect{h1}{6}{h2}{6}\connect{h2}{6}{o}{1}
+  \end{scope}
+  \node[lab, left=2mm of i-1] {rayon devant};
+  \node[lab, left=2mm of i-2] {\dots};
+  \node[lab, left=2mm of i-3] {case partagée};
+  \node[lab, left=2mm of i-4] {signal devant};
+  \node[lab, left=2mm of i-5] {\dots};
+  \node[lab, left=2mm of i-6] {signal derrière};
+  \node[lab, above=3mm of i-1] {\textbf{entrée}\\$o_A$ (29)\\{\scriptsize même type que $o_B$}};
+  \node[lab, right=2mm of o-1, anchor=west, text width=4.6cm, align=left] {$m_A = \mathrm{sigmoid}(\cdot) = $ \textbf{0.3}\\ un seul nombre, entre 0 et 1,\\ \emph{pas} de tirage au hasard};
+  \node[lab, above=3mm of o-1] {\textbf{sortie}\\1 neurone};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Le critic $V_\psi$ : \og combien on va gagner à partir d'ici ? \fg}
+\begin{center}
+\begin{tikzpicture}
+  \foreach \k/\c in {0/wall,1/buf,2/actor} {
+    \begin{scope}[shift={(\k*0.35,-\k*0.35)}]
+      \fill[\c!25, draw=\c] (0,0) rectangle (2.2,2.2);
+      \draw[\c!60, step=0.275] (0,0) grid (2.2,2.2);
+    \end{scope}
+  }
+  \node[lab] at (1.4,-1.5) {\textbf{entrée} : \emph{toute} la carte\\(3 images : murs, explorées, drones)};
+  \node[box, draw=critic, fill=critic!10, minimum width=2.4cm, minimum height=1.4cm] (cnn) at (5.2,0.6) {CNN};
+  \layer{h}{7.6}{5}{critic}{0.55}
+  \node[neuron=critic] (v) at (9.6,0.6) {};
+  \begin{scope}[on background layer]\foreach \i in {1,...,5} {\draw[conn] (h-\i) -- (v);}\end{scope}
+  \draw[flow] (2.9,0.6) -- (cnn);
+  \foreach \i in {1,...,5} {\draw[conn] (cnn.east) -- (h-\i);}
+  \node[lab, right=2mm of v, anchor=west, text width=4.3cm, align=left] {\textbf{sortie} : $V = $ \textbf{8.0}\\ \og d'ici, je prévois de gagner 8 \fg};
+  \node[lab, text=critic, text width=9cm] at (6.5,-2.6) {Le critic ne sert \textbf{que pendant l'entraînement}. En vol, on le jette : aucun drone n'a accès à la carte entière.};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\section*{4. L'avantage $\hat A$ : \og mieux ou moins bien que prévu ? \fg}
+
+À l'instant où B tourne à gauche, le critic prédit qu'on va gagner $V = 8$. Ensuite on \emph{observe} ce qui se passe vraiment :
+
+\begin{center}
+\begin{tikzpicture}[x=1.55cm]
+  \draw[->, line width=0.8pt] (0,0) -- (7.3,0) node[right] {temps};
+  \foreach \t/\r in {0/+1,1/+1,2/+1,3/+0,4/+1,5/+2,6/+5} {
+    \draw (\t,0.1) -- (\t,-0.1);
+    \node[font=\footnotesize, below] at (\t,-0.1) {$t{+}\t$};
+    \node[box, draw=buf, fill=buf!10, inner sep=3pt] at (\t,0.75) {$r=\r$};
+  }
+  \node[box, draw=actor, fill=actor!10, font=\footnotesize] at (0,1.75) {B tourne à gauche};
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}] (-0.2,-0.75) -- (6.2,-0.75)
+     node[midway, below=6pt] {retour réel $G = 1+1+1+0+1+2+5 = \mathbf{11}$};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\fbox{\begin{minipage}{0.8\textwidth}\centering\vspace{3pt}
+$\hat A_B \;=\; \underbrace{G}_{\text{ce qu'on a eu}} \;-\; \underbrace{V}_{\text{ce qu'on attendait}} \;=\; 11 - 8 \;=\; \mathbf{+3}$\\[6pt]
+$\hat A_B > 0$ : tourner à gauche était \textbf{une bonne surprise}.\quad
+$\hat A_B < 0$ : \textbf{une mauvaise surprise}.\vspace{3pt}
+\end{minipage}}
+\end{center}
+
+{\small (En pratique on utilise une version lissée, la GAE, et une réduction des récompenses lointaines, mais l'idée est exactement celle-là.)}
+
+C'est le \textbf{seul} rôle du critic : transformer \og on a gagné 11 \fg{} (qui ne veut rien dire seul) en \og c'est 3 de mieux que d'habitude \fg.
+
+\section*{5. Comment chaque réseau apprend}
+
+\subsection*{L'actor (MAPPO classique)}
+\begin{center}
+\fbox{\begin{minipage}{0.85\textwidth}\centering\vspace{3pt}
+$\mathcal L_{\text{actor}} = -\,\hat A_B \cdot \log \pi_\theta(a_B\,|\,o_B)$\\[4pt]
+\small $\hat A_B=+3$ et $a_B=$ gauche $\Rightarrow$ on règle $\theta$ pour que \og gauche \fg{} devienne \textbf{plus probable} dans cette situation.\vspace{3pt}
+\end{minipage}}
+\end{center}
+L'actor ne change \emph{que} ses propres probabilités. Il ne peut pas changer le message qu'il a reçu.
+
+\newpage
+\subsection*{Le speaker : le gradient traverse le cerveau de B}
+
+Même formule, mais cette fois on regarde ce qui se passe si on change $m_A$ \emph{en gardant les poids de B fixes}.
+
+\begin{center}
+\begin{tikzpicture}
+  \layer{s}{0}{4}{speaker}{0.6}
+  \node[neuron=speaker] (so) at (1.6,0) {};
+  \begin{scope}[on background layer]\foreach \i in {1,...,4} \draw[conn] (s-\i) -- (so);\end{scope}
+  \node[lab, above=3mm of s-1] {speaker de A\\\textbf{(entraîné)}};
+  \node[lab, below=1mm of s-4] {entrée $o_A(t)$};
+  \node[box, draw=speaker, fill=speaker!15] (m) at (3.6,0) {$m_A = 0.3$};
+  \draw[flow, speaker] (so) -- (m);
+  \node[box, draw=black!40, fill=black!3, text width=2.6cm] (ob) at (6.4,0) {$o_B$ avec\\ \og signal derrière\fg\\ $= m_A$};
+  \draw[flow, speaker] (m) -- (ob);
+  \layer{b}{9.0}{4}{actor}{0.6}
+  \layer{bo}{10.6}{5}{actor}{0.55}
+  \begin{scope}[on background layer]\connect{b}{4}{bo}{5}\end{scope}
+  \draw[flow] (ob) -- (8.6,0);
+  \node[lab, above=3mm of b-1] {actor de B\\\textbf{(gelé)}};
+  \node[lab, right=1mm of bo-3, anchor=west] {$\pi(\text{gauche}) = 0.40$};
+  \node[box, draw=grad, fill=grad!8, text width=4.8cm] (L) at (10.4,-3.2)
+    {$\mathcal L_{\text{spk}} = -\hat A_B\,\log\pi_\theta(a_B\,|\,o_B)$\\ $= -(+3)\times\log(0.40) = 2.75$};
+  \draw[flow] (bo-5) -- (L);
+  \draw[gradf] (L.west) -- (1.6,-3.2) -- (so.south);
+  \node[lab, text=grad, text width=6.2cm] at (4.6,-3.9) {le gradient remonte : loss $\to$ actor de B (traversé, pas modifié) $\to$ $m_A$ $\to$ poids du speaker};
+\end{tikzpicture}
+\end{center}
+
+Le calcul répond à la question : \og si $m_A$ avait été un peu plus grand, $\pi(\text{gauche})$ aurait-elle monté ou baissé ? \fg
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$m_A$ & $\pi_\theta(\text{gauche}\,|\,o_B)$ & $\log \pi$ & $\mathcal L_{\text{spk}} = -3\log\pi$ & \\
+\midrule
+0.25 & 0.37 & $-0.99$ & 2.98 & \\
+\textbf{0.30} & \textbf{0.40} & $-0.92$ & \textbf{2.75} & \emph{ce qui s'est passé} \\
+0.35 & 0.43 & $-0.84$ & 2.53 & \textcolor{grad}{$\leftarrow$ plus petit : c'est la bonne direction} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Conclusion du gradient : \textbf{augmenter $m_A$}. On règle donc les poids $\varphi$ du speaker pour qu'il sorte un message un peu plus grand \emph{dans la situation de A}. Après des milliers d'exemples, le speaker apprend un code, par exemple \og message fort = par ici c'est déjà exploré, va ailleurs \fg.
+
+\newpage
+\section*{6. Pourquoi deux réseaux et pas un seul ?}
+
+On pourrait vouloir un seul réseau qui sort à la fois le déplacement \emph{et} le message. Ce n'est pas interdit en soi, mais les deux façons de le faire posent problème.
+
+\subsection*{Option 1 : le message est une action comme les autres}
+
+Le réseau sort 5 probabilités de déplacement \emph{et} une loi de probabilité pour le message (une moyenne $\mu$ et un écart-type $\sigma$). On \emph{tire au hasard} les deux, puis MAPPO les apprend ensemble avec $-\hat A\,\log\pi(a, m\,|\,o)$.
+
+\begin{center}
+\begin{tikzpicture}
+  \layer{i}{0}{5}{black}{0.6}
+  \layer{h}{2.4}{6}{actor}{0.55}
+  \foreach \k in {1,2} {\node[neuron=speaker] (om-\k) at (4.8,{-2.2-(\k-1)*0.5}) {};}
+  \foreach \k in {1,...,5} {\node[neuron=actor] (oa-\k) at (4.8,{1.6-(\k-1)*0.45}) {};}
+  \begin{scope}[on background layer]
+    \connect{i}{5}{h}{6}\connect{h}{6}{oa}{5}\connect{h}{6}{om}{2}
+  \end{scope}
+  \node[lab, above=2mm of i-1] {$o_A$};
+  \node[lab, right=2mm of oa-3, anchor=west, text width=2.6cm, align=left] {5 probas $\to$\\ \textbf{tirage} du déplacement};
+  \node[lab, right=2mm of om-1, anchor=west] {$\mu$,};
+  \node[lab, right=2mm of om-2, anchor=west] {$\sigma$ $\;\to$ \textbf{tirage} de $m_A$};
+  \node[lab, text width=6.3cm, align=left, anchor=west] at (9.8,-0.4)
+    {\textcolor{grad}{\ding{55}}~Le message n'apprend que par \textbf{essais et erreurs} : on ne sait jamais \emph{comment} il a aidé B, seulement si la récompense globale était bonne.\\[3pt]
+     \textcolor{grad}{\ding{55}}~Le tirage au hasard \textbf{coupe le gradient} : impossible de faire remonter l'effet sur B jusqu'au message.\\[3pt]
+     \textcolor{grad}{\ding{55}}~Action \og mixte \fg{} (discrète + continue) : BenchMARL ne sait pas la gérer sans réécrire la politique.};
+\end{tikzpicture}
+\end{center}
+
+\fbox{\begin{minipage}{0.96\textwidth}\small
+\textbf{\og Mais je veux juste un message dans $[0,1]$, pas de $\mu$ et $\sigma$ ! \fg}\\[2pt]
+Déclarer le message comme action avec \texttt{Bounded(0.0, 1.0)} dit seulement \emph{quelles valeurs} il peut prendre. Or MAPPO apprend avec $\log\pi(m\,|\,o)$ : il a besoin d'une \emph{probabilité} pour chaque valeur possible. Une sortie fixe $m = 0.3$ n'a pas de probabilité, donc MAPPO ne peut pas l'apprendre.\\[2pt]
+C'est pour ça que BenchMARL, face à une action \texttt{Bounded}, ajoute \emph{lui-même} $\mu$ et $\sigma$ (une loi TanhNormal ramenée dans $[0,1]$) et tire $m$ au hasard. Les $\mu$, $\sigma$ du schéma ne sont donc pas un choix : c'est ce que MAPPO impose dès que le message est une action.\\[2pt]
+Un message \textbf{sans} $\mu$, $\sigma$, juste une sortie $\mathrm{sigmoid} \in [0,1]$, c'est exactement le \textbf{speaker séparé} : il n'est pas une action de MAPPO, il apprend par le gradient qui traverse B.
+\end{minipage}}
+
+\subsection*{Option 2 : un réseau à deux têtes, la tête message apprise via B}
+
+On garde le gradient qui traverse B (section 5), mais le message est une deuxième sortie de l'actor.
+
+\begin{center}
+\begin{tikzpicture}
+  \layer{i}{0}{5}{black}{0.6}
+  \layer{h}{2.6}{6}{critic}{0.55}
+  \foreach \k in {1,...,5} {\node[neuron=actor] (oa-\k) at (5.4,{1.6-(\k-1)*0.45}) {};}
+  \node[neuron=speaker] (om) at (5.4,-2.2) {};
+  \begin{scope}[on background layer]
+    \connect{i}{5}{h}{6}
+    \foreach \j in {1,...,6} {\foreach \k in {1,...,5} {\draw[conn] (h-\j) -- (oa-\k);} \draw[conn] (h-\j) -- (om);}
+  \end{scope}
+  \node[lab, above=11mm of h-1, text=critic] {\textbf{tronc commun}\\(poids $\theta$)};
+  \node[lab, right=2mm of oa-3, anchor=west] {déplacement};
+  \node[lab, right=2mm of om, anchor=west] {message $m_A$};
+  \draw[->, line width=1.3pt, actor] (5.4,2.25) to[bend right=30] node[pos=0.15, above right, lab, text=actor] {gradient MAPPO} (h-1.north);
+  \draw[->, line width=1.3pt, grad, dashed] (5.4,-2.75) to[bend left=30] node[pos=0.15, below right, lab, text=grad] {gradient speaker} (h-6.south);
+  \node[lab, text width=6.3cm, align=left, anchor=west] at (9.8,-0.3)
+    {\textcolor{grad}{\ding{55}}~\textbf{Deux professeurs pour un seul élève} : le tronc reçoit deux gradients qui veulent des choses différentes (bien bouger / bien parler). Ils peuvent se gêner.\\[3pt]
+     \textcolor{grad}{\ding{55}}~\textbf{Contradiction avec le partage des poids} : tous les drones utilisent le \emph{même} réseau. L'actor de B qu'on veut \og geler \fg{} a donc exactement les mêmes poids $\theta$ que le tronc de A qu'on veut entraîner. On ne peut pas à la fois geler et modifier $\theta$.};
+\end{tikzpicture}
+\end{center}
+
+Pour s'en sortir, il faudrait empêcher le gradient du message d'entrer dans le tronc (\texttt{detach}). Mais alors la tête message a ses propres poids et ne fait que \emph{lire} le tronc : c'est déjà, en pratique, un deuxième réseau.
+
+\subsection*{La solution retenue : deux réseaux séparés}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{0.95\textwidth}{@{}X X@{}}
+\toprule
+\textcolor{actor}{\textbf{actor} $\theta$} & \textcolor{speaker}{\textbf{speaker} $\varphi$} \\
+\midrule
+appris \emph{uniquement} par MAPPO & appris \emph{uniquement} par le gradient qui traverse B \\
+son optimiseur & son propre optimiseur \\
+BenchMARL inchangé (5 actions discrètes) & ajouté à côté (callback \texttt{on\_train\_step}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Chaque réseau a \textbf{un seul objectif et un seul professeur}. L'actor de B peut être gelé pendant la mise à jour du speaker sans toucher au speaker, puisque ce sont des poids différents ($\theta$ et $\varphi$). Et le message est déterministe, donc le gradient peut le traverser.
+
+\section*{7. Qui sert à quoi, et quand}
+
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{@{}l X X X@{}}
+\toprule
+ & \textcolor{actor}{\textbf{actor} $\pi_\theta$} & \textcolor{speaker}{\textbf{speaker} $S_\varphi$} & \textcolor{critic}{\textbf{critic} $V_\psi$} \\
+\midrule
+entrée & son observation locale (29 nombres) & son observation locale (29 nombres) & toute la carte \\
+sortie & 5 probabilités $\to$ un déplacement & 1 nombre $m \in [0,1]$ & 1 nombre $V$ (gain prévu) \\
+en vol & oui & oui & \textbf{non} \\
+sa loss & $-\hat A\log\pi_\theta(a\,|\,o)$ & $-\hat A_B\log\pi_\theta(a_B\,|\,o_B(m_A))$ & $(V - G)^2$ \\
+il a besoin de & $\hat A$ (donné par le critic) & $\hat A_B$ (critic) \textbf{et} l'actor de B gelé (pour le gradient) & les vraies récompenses \\
+il apprend à & \textbf{écouter} et bouger & \textbf{parler} & \textbf{prévoir} \\
+\bottomrule
+\end{tabularx}
+
+\end{document}

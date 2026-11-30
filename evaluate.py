@@ -19,6 +19,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from benchmarl.experiment import Experiment
+from matplotlib import patheffects
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.colors import ListedColormap
 from tensordict import TensorDictBase
@@ -35,13 +36,17 @@ sys.modules["multi_agent_RL"] = types.ModuleType("multi_agent_RL")
 sys.modules["multi_agent_RL.benchmarl_task"] = benchmarl_task
 sys.modules["benchmarl_task"] = benchmarl_task
 
-Frame = tuple[np.ndarray, np.ndarray, np.ndarray]
+Signal = tuple[np.ndarray, np.ndarray] | None
+Frame = tuple[np.ndarray, np.ndarray, np.ndarray, Signal]
 Actor = Callable[[TensorDictBase], TensorDictBase]
 Key = tuple[str, str]
 
 RUNS_DIR = Path(__file__).parent / "runs"
 CELL_COLORS = ListedColormap(["#d9d9d9", "#9fd8a0", "#2b2b2b"])
 GIF_TAIL = 10
+WORKER_MEMORY = 1.2e9
+FRAME_MEMORY = 1e6
+GIF_MEMORY = 0.3e9
 
 
 def reachable_cells(tunnel_map: TunnelMap) -> int:
@@ -62,25 +67,77 @@ def gif_path(gif_dir: Path, map_name: str, mode: str) -> Path:
     return gif_dir / map_set(map_name) / map_family(map_name) / f"{Path(map_name).stem}_{mode}.gif"
 
 
-def render_gif(frames: list[Frame], coverage: np.ndarray, title: str, output: Path, fps: int) -> None:
-    discoveries = np.flatnonzero(np.diff(coverage) > 0)
-    last = discoveries[-1] + 1 if len(discoveries) else 0
-    end = min(last + 1 + GIF_TAIL, len(frames))
+@dataclass
+class Clip:
+    frames: list[Frame]
+    times: np.ndarray
+    trails: np.ndarray
+    coverage: np.ndarray
+
+    @classmethod
+    def cut(cls, frames: list[Frame], coverage: np.ndarray, max_frames: int) -> Clip:
+        discoveries = np.flatnonzero(np.diff(coverage) > 0)
+        last = discoveries[-1] + 1 if len(discoveries) else 0
+        end = min(last + 1 + GIF_TAIL, len(frames))
+        times = np.unique(np.linspace(0, end - 1, min(end, max_frames)).round().astype(int))
+        trails = np.stack([frame[2] for frame in frames[:end]])
+        return cls([frames[t] for t in times], times, trails, coverage[:end])
+
+    @property
+    def memory(self) -> float:
+        return GIF_MEMORY + FRAME_MEMORY * len(self.times)
+
+
+class CompactPillowWriter(PillowWriter):
+    def grab_frame(self, **savefig_kwargs):
+        super().grab_frame(**savefig_kwargs)
+        self._frames[-1] = self._frames[-1].convert("RGB").quantize()
+
+
+def available_memory() -> float:
+    try:
+        with open("/proc/meminfo") as meminfo:
+            for line in meminfo:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    return float("inf")
+
+
+def render_gif(clip: Clip, title: str, output: Path, fps: int) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
-    animate(frames[:end], coverage[:end], title).save(output, writer=PillowWriter(fps=fps))
+    animate(clip, title).save(output, writer=CompactPillowWriter(fps=fps))
     plt.close("all")
 
 
-def animate(frames: list[Frame], coverage: np.ndarray, title: str) -> FuncAnimation:
-    walls, _, first_positions = frames[0]
+def signal_layer(signal: Signal, colors: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    layer = np.zeros((*shape, 4))
+    if signal is None:
+        return layer
+    messages, reach = signal
+    strength = np.where(reach, messages[:, None, None], -1.0)
+    loudest = strength.argmax(0)
+    value = strength.max(0)
+    layer[..., :3] = colors[loudest, :3]
+    layer[..., 3] = np.where(value >= 0, 0.1 + 0.5 * value, 0)
+    return layer
+
+
+def animate(clip: Clip, title: str) -> FuncAnimation:
+    walls, _, first_positions, first_signal = clip.frames[0]
     colors = plt.get_cmap("tab10")(np.arange(len(first_positions)))
-    trails = np.stack([positions for _, _, positions in frames])
+    trails, coverage = clip.trails, clip.coverage
 
     fig, (ax_map, ax_cov) = plt.subplots(1, 2, figsize=(11, 5.5), gridspec_kw={"width_ratios": [1.3, 1]})
     fig.suptitle(title)
     image = ax_map.imshow(np.zeros(walls.shape), cmap=CELL_COLORS, vmin=0, vmax=2, interpolation="none")
     ax_map.set_xticks([])
     ax_map.set_yticks([])
+    signal = ax_map.imshow(signal_layer(first_signal, colors, walls.shape), interpolation="none")
+    labels = [ax_map.text(0, 0, "", fontsize=7, fontweight="bold", color=color, zorder=4,
+                          path_effects=[patheffects.withStroke(linewidth=2, foreground="white")])
+              for color in colors] if first_signal is not None else []
     lines = [ax_map.plot([], [], color=color, alpha=0.5, lw=1.5)[0] for color in colors]
     drones = ax_map.scatter(first_positions[:, 1], first_positions[:, 0], c=colors, s=60,
                             edgecolors="black", zorder=3)
@@ -93,17 +150,22 @@ def animate(frames: list[Frame], coverage: np.ndarray, title: str) -> FuncAnimat
     ax_cov.grid(alpha=0.3)
     marker = ax_cov.axvline(0, color="black", lw=1)
 
-    def update(t: int):
-        walls, explored, positions = frames[t]
+    def update(i: int):
+        t = clip.times[i]
+        walls, explored, positions, frame_signal = clip.frames[i]
         image.set_data(np.where(walls, 2, np.where(explored, 1, 0)))
+        signal.set_data(signal_layer(frame_signal, colors, walls.shape))
+        for a, label in enumerate(labels):
+            label.set_position((positions[a, 1] + 0.5, positions[a, 0] - 0.5))
+            label.set_text(f"{frame_signal[0][a]:.2f}")
         drones.set_offsets(positions[:, ::-1])
         for a, line in enumerate(lines):
             line.set_data(trails[: t + 1, a, 1], trails[: t + 1, a, 0])
         marker.set_xdata([t, t])
         ax_map.set_title(f"step {t}  —  couverture {coverage[t]:.0%}")
-        return [image, drones, marker, *lines]
+        return [image, signal, drones, marker, *lines, *labels]
 
-    return FuncAnimation(fig, update, frames=len(frames), blit=False)
+    return FuncAnimation(fig, update, frames=len(clip.times), blit=False)
 
 
 class Evaluator:
@@ -149,6 +211,7 @@ class Evaluator:
         seed: int,
         animated: list[int],
         on_step: Callable[[], None],
+        show_signal: bool = True,
     ) -> tuple[np.ndarray, np.ndarray, dict[int, list[Frame]]]:
         tunnel_maps = [TunnelMap.from_name(name) for name in maps]
         env = self.make_env(tunnel_maps, episodes, max_steps)
@@ -164,6 +227,9 @@ class Evaluator:
         stalled = torch.zeros(env.num_envs)
         frames: dict[int, list[Frame]] = {m: [] for m in animated}
 
+        def frame(m: int) -> Frame:
+            return (*env.snapshot(m), env.signal_snapshot(m) if show_signal else None)
+
         def coverage() -> torch.Tensor:
             return ((~env.walls & env.explored).flatten(1).sum(-1).cpu() / reachable).clamp(max=1)
 
@@ -172,7 +238,7 @@ class Evaluator:
             actor = self.actor(env, seed)
             curve[:, 0] = coverage()
             for m in animated:
-                frames[m].append(env.snapshot(m))
+                frames[m].append(frame(m))
             for t in range(1, max_steps + 1):
                 td = step_mdp(env.step(actor(td)))
                 current = coverage()
@@ -180,7 +246,7 @@ class Evaluator:
                 curve[:, t] = torch.where(active, current, curve[:, t - 1])
                 for m in animated:
                     if active[m]:
-                        frames[m].append(env.snapshot(m))
+                        frames[m].append(frame(m))
                 ended = active & ((current >= 1) | (stalled >= limit))
                 lengths[ended] = t
                 active &= ~ended
@@ -264,6 +330,8 @@ class Settings:
     n_agents: int
     view_range: int
     out: Path
+    signal: bool
+    gif_max_frames: int
 
 
 @dataclass(frozen=True)
@@ -294,15 +362,16 @@ def make_evaluator(settings: Settings, run: Path | str) -> Evaluator:
     return PolicyEvaluator(run, settings.device)
 
 
-def evaluate_job(settings: Settings, job: Job) -> tuple[str, Path, np.ndarray, np.ndarray, dict[int, list[Frame]]]:
+def evaluate_job(settings: Settings, job: Job) -> tuple[str, Path, np.ndarray, np.ndarray, dict[int, Clip]]:
     maps = [settings.maps[m] for m in job.maps]
     animated = [job.maps.index(m) for m in job.animated]
     with make_evaluator(settings, job.run) as evaluator:
         curves, lengths, frames = evaluator.run_episodes(
             maps, settings.episodes, job.mode, settings.max_steps, settings.patience, settings.seed,
-            animated, count_step,
+            animated, count_step, settings.signal,
         )
-        return evaluator.name, evaluator.gif_dir, curves, lengths, {job.maps[m]: f for m, f in frames.items()}
+        clips = {job.maps[m]: Clip.cut(f, curves[m, 0], settings.gif_max_frames) for m, f in frames.items()}
+        return evaluator.name, evaluator.gif_dir, curves, lengths, clips
 
 
 def modes_of(run: Path | str) -> list[str]:
@@ -325,23 +394,38 @@ def plan_jobs(runs: list[Path | str], n_maps: int, animated: list[int], workers:
     ]
 
 
+def fit_workers(requested: int, budget: float, gif_max_frames: int) -> int:
+    reserve = GIF_MEMORY + FRAME_MEMORY * gif_max_frames
+    return max(1, min(requested, int((budget - reserve) // WORKER_MEMORY)))
+
+
 def run_jobs(
-    settings: Settings, jobs: list[Job], workers: int
+    settings: Settings, jobs: list[Job], workers: int, budget: float
 ) -> tuple[dict[Key, list[tuple[list[int], np.ndarray]]], dict[Key, np.ndarray], dict[Path | str, str]]:
     context = mp.get_context("spawn")
     steps = context.Value("l", 0)
     threads = max(1, (os.cpu_count() or 1) // workers)
+    gif_budget = budget - workers * WORKER_MEMORY
 
     parts: dict[Key, list[tuple[list[int], np.ndarray]]] = {}
     lengths: dict[Key, np.ndarray] = {}
     names: dict[Path | str, str] = {}
-    gifs: list[Future] = []
+    queued: deque[tuple[float, tuple]] = deque()
+    rendering: dict[Future, float] = {}
+    rendered = 0
     with ProcessPoolExecutor(workers, mp_context=context, initializer=init_worker,
                              initargs=(steps, threads)) as pool, \
             tqdm(unit="step", dynamic_ncols=True) as progress:
         pending = {pool.submit(evaluate_job, settings, job): job for job in jobs}
-        while pending or not all(g.done() for g in gifs):
-            done, _ = wait(list(pending) or gifs, timeout=0.5, return_when=FIRST_COMPLETED)
+        while pending or queued or rendering:
+            while queued and (not rendering or sum(rendering.values()) + queued[0][0] <= gif_budget):
+                cost, args = queued.popleft()
+                rendering[pool.submit(render_gif, *args)] = cost
+            done, _ = wait([*pending, *rendering], timeout=0.5, return_when=FIRST_COMPLETED)
+            for future in done & rendering.keys():
+                future.result()
+                del rendering[future]
+                rendered += 1
             for future in done & pending.keys():
                 job = pending.pop(future)
                 name, gif_dir, curve, length, frames = future.result()
@@ -349,18 +433,16 @@ def run_jobs(
                 names[job.run] = name
                 parts.setdefault(key, []).append((job.maps, curve))
                 lengths.setdefault(key, np.zeros((len(settings.maps), settings.episodes), int))[job.maps] = length
-                for m, map_frames in frames.items():
+                for m, clip in frames.items():
                     map_name = settings.maps[m]
-                    coverage = curve[job.maps.index(m), 0]
                     title = f"{name} — {map_name} ({job.mode})"
                     output = gif_path(gif_dir, map_name, job.mode)
-                    gifs.append(pool.submit(render_gif, map_frames, coverage, title, output, settings.fps))
+                    queued.append((clip.memory, (clip, title, output, settings.fps)))
             progress.n = steps.value
+            total = rendered + len(rendering) + len(queued)
             progress.set_postfix_str(f"{len(jobs) - len(pending)}/{len(jobs)} évaluations, "
-                                     f"{sum(g.done() for g in gifs)}/{len(gifs)} GIFs", refresh=False)
+                                     f"{rendered}/{total} GIFs", refresh=False)
             progress.refresh()
-        for g in gifs:
-            g.result()
     return parts, lengths, names
 
 
@@ -392,8 +474,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--fps", type=int, default=5)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--no-gif", action="store_true")
+    parser.add_argument("--no-signal", action="store_true", help="ne pas dessiner le signal dans les GIFs")
     parser.add_argument("--gif-maps", nargs="+", default=["small_maps"], help="jeux de cartes animés")
-    parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1))
+    parser.add_argument("--gif-max-frames", type=int, default=500,
+                        help="images par GIF au plus, les épisodes plus longs sont sous-échantillonnés")
+    parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1),
+                        help="plafond, réduit selon la mémoire disponible")
+    parser.add_argument("--memory-fraction", type=float, default=0.7,
+                        help="part de la mémoire disponible au lancement que l'évaluation peut utiliser")
     parser.add_argument("--n-agents", type=int, default=4, help="algorithme uniquement")
     parser.add_argument("--view-range", type=int, default=3, help="algorithme uniquement")
     parser.add_argument("--experiment", help="algorithme uniquement : sous-dossier de runs/ (défaut Baseline_<algo>)")
@@ -420,12 +508,17 @@ def main() -> None:
     out = args.folder / "evaluation"
     out.mkdir(parents=True, exist_ok=True)
     settings = Settings(args.maps, args.episodes, args.max_steps, args.patience, args.seed, args.fps,
-                        args.device, args.n_agents, args.view_range, out)
+                        args.device, args.n_agents, args.view_range, out, not args.no_signal,
+                        args.gif_max_frames)
+    budget = args.memory_fraction * available_memory()
+    workers = fit_workers(args.workers, budget, args.gif_max_frames)
+    if workers < args.workers:
+        print(f"{workers} workers au lieu de {args.workers} : {budget / 1e9:.1f} Go utilisables")
     animated = [] if args.no_gif else animated_maps(args.maps, args.gif_maps)
-    jobs = plan_jobs(args.runs, len(args.maps), animated, args.workers)
-    workers = max(1, min(args.workers, len(jobs)))
+    jobs = plan_jobs(args.runs, len(args.maps), animated, workers)
+    workers = max(1, min(workers, len(jobs)))
 
-    parts, lengths, names = run_jobs(settings, jobs, workers)
+    parts, lengths, names = run_jobs(settings, jobs, workers, budget)
     curves = merge_chunks(parts, len(args.maps), args.episodes)
     write_report(out, curves, lengths, [names[run] for run in args.runs], args.maps)
 
