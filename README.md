@@ -78,13 +78,14 @@ python -m evaluate runs/<Experience>
 | `--patience` | 2 | an episode stops after `patience` × map diameter steps without discovering a cell |
 | `--max-steps` | 10000 | safety cap on the episode length |
 | `--seed` | 0 | the same seed for every run, so all runs start from the same initial headings |
-| `--fps` | 5 | GIF speed |
-| `--no-gif` | off | skip the GIFs. Otherwise they are written for the first run only (seed 0) |
-| `--gif-maps` | `small_maps` | map sets that get GIFs (one per family and mode) |
-| `--no-signal` | off | do not draw the signal in the GIFs. Otherwise, for runs trained with `--communication`, each drone's signal area is drawn in its colour, more opaque as its message is higher, with the message value next to the drone |
-| `--gif-max-frames` | 500 | frames per GIF at most. Longer episodes are evenly subsampled (trails and coverage curve stay complete) |
-| `--workers` | 8 | upper bound on the parallel processes, lowered to fit the memory budget (~1.2 GB per worker, plus room for one GIF). Each (run, mode) pair is split into chunks of maps so that a single run or a baseline also uses every worker; the GIFs are rendered in the same pool |
-| `--memory-fraction` | 0.7 | share of the memory available at launch that the evaluation may use. It caps the workers and how many GIFs are rendered at once |
+| `--fps` | 5 | video frame rate |
+| `--skip-video-gen` | off | skip the videos. Otherwise they are written for the first run only (seed 0) |
+| `--video-maps` | `small_maps` | map sets that get videos (one per family and mode) |
+| `--no-signal` | off | do not draw the signal in the videos. Otherwise, for runs trained with `--communication`, each drone's signal area is drawn in its colour, more opaque as its message is higher, with the message value next to the drone |
+| `--video-max-frames` | 500 | frames per video at most. Longer episodes are evenly subsampled (trails and coverage curve stay complete) |
+| `--device` | `cuda` if available | device of the environment and the policy. On `cuda`, each (run, mode, map set) is a single batch; on `cpu`, it is split into chunks of maps. Results only match between evaluations with the same device and `--workers` |
+| `--workers` | 8 on cpu, 3 on cuda | upper bound on the parallel processes; fewer run at once when the memory measured for each task does not fit the budget. On `cpu`, each (run, mode, map set) is split into chunks of maps so that a single run or a baseline also uses every worker; the videos are rendered in the same pool |
+| `--memory-fraction` | 0.7 | share of the memory available at launch that the evaluation may use. Tasks start only while their measured memory fits in it |
 
 Each run is played in two modes, `greedy` (most likely action) and `stochastic`
 (sampled action). An episode ends when every reachable cell is explored, or when no new cell is found for
@@ -96,17 +97,17 @@ Results are split by map set (`small_maps`, `big_maps`: the first folder of the 
 
 | Output files | Content |
 | --- | --- |
-| `summary.md` / `summary.csv` | an overview with the three metrics of each map set side by side, then for each set, per mode, over all maps then per map family: final coverage, share of episodes reaching 100 % and 90 %, and steps to reach 90 % coverage (exploration speed, averaged over the episodes that reach 90 %) |
-| `coverage_curve.csv` | mean coverage per step per mode and group, with its 95 % CI |
+| `summary.md` / `summary.csv` | an overview with the metrics of each map set side by side, then for each set, per mode, over all maps then per map family: final coverage, share of episodes reaching 100 % |
+| `coverage_over_time.csv` | mean coverage per step per mode and group, with its 95 % CI |
 | `coverage_per_map.csv` | mean coverage per step for each run, mode and map |
-| `episodes.csv` | length, final coverage, solved flag, steps to 100 % and steps to 90 % (empty if never reached) of every episode |
+| `episodes.csv` | length, final coverage, solved flag and steps to 100 % (empty if never reached) of every episode |
 | `plots/<set>/coverage.png` | mean coverage per step over all maps, mean ± std band over runs, log step axis |
 | `plots/<set>/coverage_by_family.png` | the same curve, one panel per map family |
 | `plots/<set>/final_coverage.png` | final coverage per map family and mode, bars with ± std over runs |
-| `<run>/evaluation/animation/<set>/<family>/<map>_<mode>.gif` | one per family and mode of the `--gif-maps` sets (first episode of the family's first map): map, drone trails, signal of each drone (communication runs) and coverage curve, cut 10 steps after the last discovery |
+| `evaluation/animation/<set>/<family>/<map>_<mode>.mp4` | one per family and mode of the `--video-maps` sets (first episode of the family's first map): map, drone trails, signal of each drone (communication runs) and coverage curve, cut 10 steps after the last discovery |
 
-Each run is first averaged per map, then over the maps of a group. Tables show the mean ± standard deviation over runs (`summary.csv` also keeps the Student 95 % CI, used by the plots).
-`python -m src.report runs/<experiment>/evaluation` rebuilds `summary.md` / `summary.csv` from `episodes.csv` without re-running the episodes. With a single run (an experiment folder holding one run, or a run folder), the std and CI are left empty.
+Each run is first averaged per map, then over the maps of a group. Tables show the mean ± standard deviation over runs (`summary.csv` also keeps the Student 95 % CI).
+With a single run (an experiment folder holding one run, or a run folder), the std and CI are left empty.
 
 
 
@@ -118,7 +119,7 @@ Each run is first averaged per map, then over the maps of a group. Tables show t
 python -m evaluate tremaux --n-agents 4   # writes runs/Baseline_tremaux/evaluation/
 ```
 
-The algorithm plays the same maps, episodes, seed, collisions and coverage measure as the policies, in a single mode `baseline`, and produces the same files (GIFs in `evaluation/animation/`).
+The algorithm plays the same maps, episodes, seed, collisions and coverage measure as the policies, in a single mode `baseline`, and produces the same files (videos in `evaluation/animation/`).
 A drone whose move was blocked by another drone takes a random legal move with probability 0.5, so that two drones facing each other in a corridor do not stay stuck.
 
 | Option | Default | |
@@ -140,18 +141,14 @@ A drone whose move was blocked by another drone takes a random legal move with p
 
 To add an algorithm, subclass `src.algo.base.Algorithm`: `reset()` initialises its memory after the environment reset, `decide(td)` returns one action per drone (`(num_envs, n_agents)`, same egocentric actions as the policies) and can read the environment through `self.env`. Then register it in `ALGORITHMS` in `algo/__init__.py`.
 
-## Play the environment by hand
+## Watch an episode
 
 ```bash
-python -m src.play --map old_envs/env_cross.csv --n-agents 2 --obs
+python -m play runs/<experiment>/<run> --mode stochastic --map small_maps/val/val_001_grid_city.csv
+python -m play tremaux --n-agents 4 --save tremaux.mp4
 ```
 
-Type one key per drone, relative to its heading (`z`/`w` forward, `q`/`a` left, `d` right, `s` back, `.` to stay), e.g. `d.` turns drone 0
-to its right and keeps drone 1 still. Each drone's heading is printed under the map. Drones move at the same time: a drone can only
-enter a free cell or one left during the same step. When several drones aim at
-the same cell, a random one gets it; two drones aiming at each other both stay. Drones are shown by their index (`+` on the
-start cell while several drones are still there). `--obs` prints what each drone sees along its 4 relative rays:
-`#` blocked, `D` drone, `.` free.
+Plays one episode of a run or a baseline and shows the same animation as the evaluation videos (`--save` writes an MP4 instead).
 
 ## Tests
 
@@ -170,6 +167,10 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest
 | `src/simulation/` | Environment logic, one module per problem: geometry, movement, perception, communication, rendering |
 | `src/benchmarl_task.py` | Plugs the environment into BenchMARL, and trains the speaker (`SpeakerTrainer`) |
 | `train.py` | Training script |
-| `evaluate.py` | Evaluate the runs of an experiment or a baseline algorithm, with GIFs |
+| `evaluate.py` | Evaluate the runs of an experiment or a baseline algorithm, with videos |
 | `src/algo/` | Non-learned baseline algorithms (random, wall following, Trémaux, frontiers) |
-| `src/report.py` | CSV, summary and plots of an evaluation |
+| `play.py` | Plays and animates one episode of a run or a baseline |
+| `src/evaluation/` | Evaluation: episodes (`evaluators.py`), step observers (`observers.py`), shared CLI options (`cli.py`), parallel jobs (`jobs.py`), outputs (`results.py`) |
+| `src/evaluation/table/` | Statistics (`stats.py`), CSV rows (`rows.py`) and `summary.md` / `summary.csv` (`summary.py`) |
+| `src/evaluation/visual/` | Figure style (`style.py`), plots (`plots.py`) and videos (`animation.py`) |
+| `src/utils/` | Memory-aware process pool used by the evaluation (`process_pool.py`), run folder names (`run_name.py`) |

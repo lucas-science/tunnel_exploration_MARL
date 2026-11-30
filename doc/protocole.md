@@ -45,8 +45,7 @@ Deux jeux de cartes, *small_maps* (toutes en 15x15) et *big_maps* (toutes en 50x
 |Graine |5 run associé à une graine différentes chacun| Permet une analyse statistique |
 | Modes | **Greedy** et **Stochastique** |
 | Couverture finale | part des cases atteignables explorées à la fin de l'épisode | performance globale |
-| Épisodes à 100 % | part des épisodes atteignant 90 % des cases atteignables | fiabilité |
-| Vitesse d'exploration | nombre de pas pour atteindre 90 % des cases atteignables, moyenne sur les épisodes qui y arrivent | rapidité de découverte, même sans couverture complète |
+| Épisodes à 100 % | part des épisodes explorant toutes les cases atteignables | fiabilité |
 | Courbe de couverture | couverture moyenne en fonction du pas, avec son intervalle de confiance | évolution de l'exploration |
 
 

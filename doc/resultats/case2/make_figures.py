@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
 
-from src.report import ERROR_KW, MODE_COLORS, MODE_LABELS, STYLE, save
+from src.evaluation.visual import ERROR_KW, MODE_COLORS, MODE_LABELS, STYLE, save
 
 RUNS = ROOT / "runs"
 OUT = Path(__file__).resolve().parent / "figures"
@@ -25,7 +25,7 @@ BASELINES = {
     "Baseline_frontier_shared": "Frontier, shared",
 }
 MAP_SETS = {"small_maps": "Small maps", "big_maps": "Big maps"}
-METRICS = {"coverage": ("Final coverage (%)", 100), "steps_to_90": ("Steps to 90 %", 1)}
+METRICS = {"coverage": ("Final coverage (%)", 100)}
 RL_MODES = ["stochastic"]
 
 
@@ -60,8 +60,8 @@ def plot(scores: dict) -> None:
     labels = [*RL.values(), *BASELINES.values()]
     with plt.rc_context(STYLE):
         panels = [(metric, "big_maps") for metric in METRICS]
-        fig, axes = plt.subplots(1, len(panels), figsize=(1.75 * len(panels), 2.5))
-        for letter, ax, (metric, maps) in zip("abcd", axes, panels):
+        fig, axes = plt.subplots(1, len(panels), figsize=(1.75 * len(panels), 2.5), squeeze=False)
+        for letter, ax, (metric, maps) in zip("abcd", axes.flat, panels):
             mode_width = 2 * width / len(RL_MODES)
             for i, exp in enumerate(RL):
                 for k, mode in enumerate(RL_MODES):

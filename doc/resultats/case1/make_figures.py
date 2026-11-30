@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
 
-from src.report import ERROR_KW, MODE_COLORS, MODE_LABELS, STYLE, save
+from src.evaluation.visual import ERROR_KW, MODE_COLORS, MODE_LABELS, STYLE, save
 
 RUNS = ROOT / "runs"
 OUT = Path(__file__).resolve().parent / "figures"
@@ -35,14 +35,14 @@ def value(row: dict, key: str) -> float:
     return float(row[key]) if row[key] not in ("", "nan") else np.nan
 
 
-def load(metric: str = "coverage", scale: float = 100) -> dict[tuple[str, str, str], tuple[float, float]]:
+def load() -> dict[tuple[str, str, str], tuple[float, float]]:
     scores = {}
     for exp in [*RL, *BASELINES]:
         with open(RUNS / exp / "evaluation" / "summary.csv") as f:
             for r in csv.DictReader(f):
                 if r["group"] == "all":
                     scores[exp, r["maps"], r["mode"]] = (
-                        scale * value(r, f"{metric}_mean"), scale * value(r, f"{metric}_std"))
+                        100 * value(r, "coverage_mean"), 100 * value(r, "coverage_std"))
     return scores
 
 
@@ -119,5 +119,3 @@ if __name__ == "__main__":
     data = load()
     plot_final_coverage(data)
     plot_ablation(data)
-    plot_bars(load("steps_to_90", scale=1), "Steps to 90 % coverage", "steps_to_90",
-              baselines={k: v for k, v in BASELINES.items() if k not in ("Baseline_random", "Baseline_random_forward")})

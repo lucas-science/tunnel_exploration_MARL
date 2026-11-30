@@ -23,7 +23,7 @@ The reference deck is `doc/slides/point_etape_3/main.tex`. A new deck starts fro
 | Text | 3 to 5 bullets per frame, one idea each, short sentences without final period. No paragraph |
 | Density | one message per frame. If it does not fit at `\small`, split the frame rather than going below `\footnotesize` |
 | Layout | `columns[c]` with ~0.52 / 0.46 `\textwidth` for figure + text; full-page figure with `height=0.84\textheight` |
-| Figures | PNG from the project (`report.py`, `paper-figures` skill) copied into `figures/`. No title in the image |
+| Figures | PNG from the project (`src/evaluation/visual/`, `paper-figures` skill) copied into `figures/`. No title in the image |
 | Diagrams | small TikZ drawings (grids, networks, flows) with soft colours (`blue!20`, `orange!25`, `green!30`), `font=\footnotesize`; repeated shapes go in a `\newcommand` in the preamble |
 | Tables | `booktabs` only (`\toprule`, `\midrule`, `\bottomrule`), no vertical lines |
 | References | numbered `[1]` in the text, full reference at the bottom of the frame in `\scriptsize` after `\vfill` |

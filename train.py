@@ -20,7 +20,7 @@ from benchmarl.models import CnnConfig, GruConfig, MlpConfig
 
 from src.benchmarl_task import SpeakerTrainer, TunnelExperiment, TunnelTask
 from src.tunnel_map import resolve_maps
-from src.util import run_name
+from src.utils.run_name import run_name
 
 ALGORITHMS = {
     "mappo": MappoConfig,
