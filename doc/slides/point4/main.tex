@@ -4,11 +4,21 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{graphicx}
+\usepackage{animate}
+\usepackage{multimedia}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta}
+\usetikzlibrary{arrows.meta,positioning}
 
 \graphicspath{{figures/}}
+\definecolor{muted}{gray}{0.45}
+\tikzset{
+  neuron/.style={circle, draw=orange!70!black, fill=orange!15, minimum size=4mm, inner sep=0pt},
+  input/.style={circle, draw=black, fill=gray!25, minimum size=4mm, inner sep=0pt},
+  box/.style={draw, rounded corners=2pt, fill=blue!10, inner sep=4pt, font=\footnotesize, align=center},
+  flow/.style={-{Stealth[length=2mm]}, thick},
+}
 
 \setbeamertemplate{section in toc}[sections numbered]
 \setbeamertemplate{section page}{
@@ -50,20 +60,24 @@
 
   \vspace{0.3em}
   \centering
-  \begin{tabular}{lp{7.4cm}l}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{>{\color{mLightBrown}\bfseries}l l >{\color{muted}\footnotesize}l}
     \toprule
-    Métrique & Définition & Indique \\
+    \multicolumn{1}{l}{Question} & Métrique & \multicolumn{1}{l}{Mesure} \\
     \midrule
-    Couverture finale & part des cases atteignables explorées à la fin & performance \\
-    Épisodes à 90 \% & part des épisodes atteignant 90 \% des cases & fiabilité \\
-    Vitesse & pas pour atteindre 90 \% (épisodes qui y arrivent) & rapidité \\
-    Courbe de couverture & couverture moyenne par pas, avec IC & dynamique \\
+    Explore-t-il ? & Couverture finale & cases atteignables explorées à la fin \\
+    Est-ce fiable ? & Épisodes à 90 \% & part des épisodes qui atteignent 90 \% \\
+    Est-ce rapide ? & Pas pour 90 \% & sur les épisodes qui y arrivent \\
+    Comment ? & Courbe de couverture & couverture moyenne par pas, avec IC \\
     \bottomrule
   \end{tabular}
+
+  \vfill
+  \raggedright\footnotesize\textit{IC : intervalle de confiance à 95 \%sur les 5 graines}
 \end{frame}
 
 \begin{frame}{Q1 : sans mémoire ni communication, le RL bat-il l'aléatoire ?}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \column{0.46\textwidth}
     \small
     \textbf{Hypothèse :} oui, mais de façon limitée
@@ -73,7 +87,7 @@
       \item Réaction possible aux drones vus par les rayons
     \end{itemize}
 
-    \textbf{Critère :} gain $>$ 5 points sur tout l'IC à 95 \%, par mode et par taille de carte
+    \textbf{Critère :} gain $>$ 5 points sur tout l'IC à 95~\%, par mode et par taille de carte
 
     \column{0.52\textwidth}
     \small
@@ -90,40 +104,51 @@
   \end{columns}
 
   \vfill
-  {\footnotesize\setlength{\parskip}{0pt}
-    Récompense mixte : $0.5 \times$ cases découvertes par le drone $+ \; 0.5 \times$ cases découvertes par l'équipe\par
-    Baselines : même départ, même observation locale, mêmes règles de collision\par}
+  {\footnotesize\setlength{\parskip}{0.2em}%
+    \textbf{Récompense mixte :}
+    $r_i = \alpha\, n_i + (1-\alpha) \sum_j n_j$ \;avec $\alpha = 0.5$
+    \quad {\color{muted}($n_i$ : cases découvertes par le drone $i$)}\par
+    \textbf{Baselines :} même départ, même observation locale, mêmes règles de collision\par}
 \end{frame}
 
 \begin{frame}{Q2 : des signaux peuvent-ils rivaliser avec le partage de carte ?}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \column{0.46\textwidth}
     \small
     \textbf{Hypothèse :} information faible, mais coopération possible
-    \begin{itemize}
-      \item Chaque drone émet un signal parmi $m \in \{2, 4, 6\}$, reçu au pas suivant
-      \item Actions : 5 déplacements $\times$ $m$ signaux
-      \item Portée de $r$ cases le long du tunnel, affaiblie aux angles droits
-      \item 4 rayons sans doute insuffisants : vision des intersections
+    \begin{itemize}\setlength{\itemsep}{0pt}
+      \item Message $m \in [0, 1]$ émis à chaque pas, reçu au suivant
+      \item Produit par un réseau dédié (speaker), hors des actions
+      \item Portée de 6 cases dans le tunnel, direction de provenance connue
+      \item 4 rayons sans doute insuffisants : vue diagonale
     \end{itemize}
 
     \column{0.52\textwidth}
     \small
-    \begin{tabular}{lp{4.2cm}}
+    {\footnotesize
+    \begin{tabular}{ll}
       \toprule
       Conditions & Variantes \\
       \midrule
-      Apprises & signaux, signaux + vision des intersections \\
+      Apprises & signaux \\
+      & signaux + vue diagonale \\
+      & signaux + mémoire courte (RNN) \\
+      & signaux + RNN + vue diagonale \\
       \midrule
       Baselines & meilleure condition de Q1 \\
       & frontière, carte individuelle \\
       & frontière, carte partagée \\
       \bottomrule
-    \end{tabular}
+    \end{tabular}}
 
-    \vspace{0.4em}
-    \textbf{Critère :} retard de couverture $<$ 5 points sur tout l'IC à 95 \%, et ablation montrant que les signaux servent
+    \vspace{0.2em}
+    \textbf{Critère :} retard de couverture $<$ 5 points sur tout l'IC à 95~\%, et ablation montrant que les signaux servent
   \end{columns}
+
+  \vfill
+  {\footnotesize\setlength{\parskip}{0.2em}%
+    \textbf{Speaker :} appris à travers l'actor gelé du receveur, bruit gaussien ($\sigma = 0.1$) à la collecte [1]\par}
+  {\scriptsize [1] J. Foerster et al. \emph{Learning to Communicate with Deep Multi-Agent Reinforcement Learning}. NeurIPS 2016.\par}
 \end{frame}
 
 \section{Case 1 : pousser au maximum la politique RL sans communication, sans mémoire}
@@ -148,28 +173,183 @@
   \end{columns}
 
   \vfill
-  {\footnotesize Couverture finale sur \emph{val}. RL : moyenne $\pm$ écart-type sur 5 graines. Baselines : un seul run.}
+  {\footnotesize Couverture finale sur \emph{val}. : moyenne $\pm$ écart-type sur 5 graines.}
 \end{frame}
 
-\begin{frame}{Simulation de la politique}
+\begin{frame}{Rapidité d'exploration}
+  \begin{columns}[T]
+    \column{0.38\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{steps_to_90_small}
+
+    \small Petites cartes
+    \column{0.38\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{steps_to_90_big}
+
+    \small Grandes cartes
+  \end{columns}
+
+  \vfill
+  {\footnotesize\setlength{\parskip}{0.2em}%
+    Moyenne sur les épisodes qui atteignent 90 \% sur \emph{val}, $\pm$ écart-type sur 5 graines.\par
+    Baselines aléatoires non montrées car elle diverge trop.\par}
+\end{frame}
+
+\begin{frame}{Sur \emph{deceptive}, la politique apprise ne stagne pas}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+    \centering
+    \animategraphics[autoplay,loop,width=\linewidth]{6}{frames/rl_deceptive/f-}{000}{082}
+
+    \small MLP + ID, récompense mixte (stochastique)
+    \column{0.49\textwidth}
+    \centering
+    \animategraphics[autoplay,loop,width=\linewidth]{6}{frames/rh_deceptive/f-}{000}{237}
+
+    \small Main droite
+  \end{columns}
+
+  \vspace{0.6em}
+  \small
+  \begin{itemize}
+    \item Politique apprise : 100 \% en $\sim$70 pas, découverte continue
+    \item Main droite : 100 \% en $\sim$230 pas, plateau de $\sim$90 pas à 88 \%
+  \end{itemize}
+
+  \vfill
 \end{frame}
 
 \section{Case 2 : politique avec communication de signaux}
 
-\begin{frame}{Titre}
+\begin{frame}{Explication théorique : le speaker $S_\varphi$}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.6\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\footnotesize, x=0.92cm, y=0.55cm]
+      \foreach \i/\lab in {1/rayon devant, 2/\dots, 3/case partagée, 4/signal devant, 5/\dots, 6/signal derrière} {
+        \node[input] (i\i) at (0, -\i) {};
+        \node[left=2pt of i\i, font=\scriptsize] {\lab};
+      }
+      \foreach \i in {1,...,6} {
+        \node[neuron] (h\i) at (1.5, -\i) {};
+        \node[neuron] (g\i) at (2.8, -\i) {};
+      }
+      \node[neuron] (out) at (4.2, -3.5) {};
+      \foreach \i in {1,...,6} {
+        \foreach \j in {1,...,6} {
+          \draw[gray!40, very thin] (i\i) -- (h\j);
+          \draw[gray!40, very thin] (h\i) -- (g\j);
+        }
+        \draw[gray!40, very thin] (g\i) -- (out);
+      }
+      \node[align=center] at (0, 0.2) {\textbf{entrée}\\$o_A$};
+      \node[align=center] at (4.2, -1.8) {\textbf{sortie}};
+      \node[right=3pt of out, align=left] {$m_A \in [0, 1]$};
+    \end{tikzpicture}
+
+    \column{0.38\textwidth}
+    \small
+    \begin{itemize}
+      \item Même entrée que l'actor : rayons, case partagée, signaux reçus
+      \item Un seul nombre en sortie : $m_A = S_\varphi(o_A)$
+      \item Paramètres $\varphi$ partagés par tous les drones, séparés de l'actor
+      \item $A$ représente le drone A, $B$ le drone B
+    \end{itemize}
+  \end{columns}
+
 \end{frame}
 
-\begin{frame}{Titre}
+\begin{frame}{Le message de A entre dans l'observation suivante de B}
+  \centering
+  \begin{tikzpicture}[font=\footnotesize, node distance=6mm]
+    \node[box] (oA) {$o_A^t$};
+    \node[box, fill=orange!25, right=of oA] (S) {speaker\\$S_\varphi$};
+    \node[right=of S] (m) {$m_A$};
+    \node[box, fill=green!20, right=of m] (R) {routage dans le tunnel\\(BFS, 6 cases)};
+    \node[box, fill=white, below=16mm of oA.south west, anchor=north west, minimum height=7mm] (rays) {rayons};
+    \node[box, fill=white, right=0pt of rays, minimum height=7mm, sharp corners] (shared) {case partagée};
+    \node[box, fill=green!20, right=0pt of shared, minimum height=7mm] (sig) {4 signaux};
+    \node[left=2pt of rays] {$o_B^{t+1}$ :};
+    \node[box, fill=blue!20, right=of sig] (pi) {actor\\$\pi_\theta$};
+    \node[right=of pi] (a) {$a_B^{t+1}$};
+    \draw[flow] (oA) -- (S);
+    \draw[flow] (S) -- (m);
+    \draw[flow] (m) -- (R);
+    \draw[flow] (R.south) |- node[pos=0.25, left, font=\scriptsize] {signal bruité ($+\,\mathcal{N}(0, \sigma^2)$)} ([yshift=4mm]sig.north) -- (sig.north);
+    \draw[flow] (sig) -- (pi);
+    \draw[flow] (pi) -- (a);
+  \end{tikzpicture}
+
+  \vspace{0.8em}
+  \raggedright
+  \small
+  \begin{itemize}
+    \item Le message de A arrive dans l'observation de B au pas suivant
+    \item Une entrée par direction relative (devant, gauche, droite, derrière), qui ne garde que le message du drone le plus proche dans le tunnel
+    \item Un drone n'entend pas son propre message
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Le speaker apprend par l'avantage du receveur}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.52\textwidth}
+    \small
+    $m_A = S_\varphi(o_A^t)$
+
+    \vspace{0.4em}
+    $\tilde o_B = \big[\,o_B^{t+1}$ sans signaux$,\ R(m_A)\,\big]$
+
+    \vspace{0.8em}
+    $\mathcal{L}(\varphi) = -\hat A_B \log \pi_\theta(a_B \mid \tilde o_B)$
+
+    \vspace{0.8em}
+    $\nabla_\varphi \mathcal{L} = -\hat A_B\,
+      \dfrac{\partial \log \pi_\theta}{\partial \tilde o_B}\,
+      \dfrac{\partial \tilde o_B}{\partial m_A}\,
+      \dfrac{\partial m_A}{\partial \varphi}$
+
+    \column{0.44\textwidth}
+    \small
+    \begin{itemize}
+      \item $\hat A_B > 0$ : l'action de B a été meilleure que prévu, $m_A$ va vers ce qui la rend plus probable
+      \item $\hat A_B < 0$ : $m_A$ s'en éloigne
+      \item $R(m_A)$ : les 4 signaux recalculés pour B (sans bruit), $m_A$ dans la direction d'où vient A.
+    \end{itemize}
+  \end{columns}
+
+  \vfill
+  {\footnotesize\setlength{\parskip}{0.2em}%
+  \begin{itemize}
+    \item $\theta$ gelé : seul $\varphi$ bouge, l'actor apprend avec PPO\par
+    \item $\hat A$ : avantage GAE de MAPPO (critique centralisé), réutilisé tel quel et normalisé sur les drones qui ont entendu un message\par
+  \end{itemize}}
+\end{frame}
+
+\begin{frame}{Les signaux n'apportent pas de gain sur le meilleur Q1}
+  \centering
+  \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{communication_comparison}
+
+  \vfill
+  \raggedright
+  {\footnotesize\setlength{\parskip}{0.2em}%
+    Sur \emph{val}, mode stochastique : moyenne $\pm$ écart-type sur 5 graines, baselines sur un seul run. \emph{Best Q1} : MLP + ID, récompense mixte.\par
+    Pas pour 90 \% : moyenne sur les seuls épisodes qui atteignent 90 \%.\par}
+\end{frame}
+
+\begin{frame}{Avec signaux, une grande carte \emph{organic} couverte à 92 \%}
+  \centering
+  \movie[width=0.76\textwidth,height=0.38\textwidth,poster,showcontrols,autostart,loop]{\includegraphics[width=0.76\textwidth]{comm_organic_poster}}{figures/comm_organic.mp4}
+
+  \vfill
 \end{frame}
 
 \section{Ensuite ?}
 
 \begin{frame}{Suite du travail}
   \begin{enumerate}
-    \item Entraîner les politiques à signaux pour $m = 2, 4, 6$
-    \item Évaluer les baselines à carte : frontière individuelle et partagée
-    \item Faire varier le nombre de drones
-    \item Évaluation finale sur \emph{test}
+    \item Améliorer la communication : plus de drones, donc plus de croisements et plus de signal à apprendre
+    \item Adapter la récompense ?
   \end{enumerate}
 \end{frame}
 
