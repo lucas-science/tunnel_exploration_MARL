@@ -15,6 +15,6 @@ class RandomWalk(Algorithm):
 class ForwardRandomWalk(Algorithm):
     def decide(self, td: TensorDictBase) -> torch.Tensor:
         moves = td[GROUP, "action_mask"][..., 1:]
-        priority = torch.tensor([2.0, 1.0, 1.0, 0.0], device=moves.device)
+        priority = torch.tensor([1.0, 1.0, 1.0, 0.0], device=moves.device)
         scores = torch.where(moves, priority + self.rand(*moves.shape), -1.0)
         return torch.where(moves.any(-1), scores.argmax(-1) + 1, 0)
