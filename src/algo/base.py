@@ -10,6 +10,8 @@ ESCAPE_PROBABILITY = 0.5
 
 
 class Algorithm:
+    state: tuple[str, ...] = ("last_actions", "last_positions")
+
     def __init__(self, env: TunnelEnv, seed: int = 0) -> None:
         self.env = env
         self.rng = torch.Generator().manual_seed(seed)
@@ -26,6 +28,11 @@ class Algorithm:
         self.reset()
         self.last_actions = torch.zeros_like(self.env.headings)
         self.last_positions = self.env.positions.clone()
+
+    def keep(self, idx: torch.Tensor) -> None:
+        for name in self.state:
+            setattr(self, name, getattr(self, name)[idx])
+        self.env_index = self.env.env_index[:, None]
 
     def act(self, td: TensorDictBase) -> torch.Tensor:
         actions = self.decide(td)

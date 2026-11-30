@@ -114,7 +114,9 @@ class TunnelEnv(EnvBase):
         self.map_starts = torch.tensor(
             [[m.start[0] + pad, m.start[1] + pad] for m in maps], device=self.device
         )
-        self.map_n_tunnels = (~self.map_walls).flatten(1).sum(1)
+        self.map_n_reachable = torch.tensor(
+            [m.n_reachable for m in maps], device=self.device
+        )
         self.map_diameters = torch.tensor(
             [m.diameter for m in maps], device=self.device
         )
@@ -127,7 +129,7 @@ class TunnelEnv(EnvBase):
         self.map_ids = torch.zeros(n, dtype=torch.long, device=device)
         self.walls = torch.ones(n, height, width, dtype=torch.bool, device=device)
         self.explored = torch.zeros_like(self.walls)
-        self.n_tunnels = torch.ones(n, dtype=torch.long, device=device)
+        self.n_reachable = torch.ones(n, dtype=torch.long, device=device)
         self.positions = torch.zeros(n, a, 2, dtype=torch.long, device=device)
         self.headings = torch.zeros(n, a, dtype=torch.long, device=device)
         self.n_steps = torch.zeros(n, dtype=torch.long, device=device)
@@ -139,6 +141,25 @@ class TunnelEnv(EnvBase):
         self.agent_ids = torch.eye(a, dtype=torch.bool, device=device)
         if self.comm is not None:
             self.comm.allocate(n, a, self.obs_size, device)
+
+    def keep(self, idx: torch.Tensor) -> None:
+        for name in (
+            "map_ids", "walls", "explored", "n_reachable", "positions", "headings",
+            "n_steps", "patience", "steps_without_discovery",
+        ):
+            setattr(self, name, getattr(self, name)[idx])
+        if self.comm is not None:
+            self.comm.keep(idx)
+        self.num_envs = len(idx)
+        self.env_index = torch.arange(self.num_envs, device=self.device)
+        locked = self.is_spec_locked
+        self.set_spec_lock_(False)
+        batch = torch.Size([self.num_envs])
+        self.__dict__["_batch_size"] = batch
+        self.__dict__["_output_spec"] = Composite(shape=batch, device=self.device)
+        self.__dict__["_input_spec"] = Composite(shape=batch, device=self.device)
+        self._make_specs()
+        self.set_spec_lock_(locked)
 
     def _per_agent(self, key: str, spec: TensorSpec) -> Composite:
         n, a = self.num_envs, self.n_agents
@@ -211,7 +232,7 @@ class TunnelEnv(EnvBase):
         starts = self.map_starts[map_ids]
         self.map_ids[idx] = map_ids
         self.walls[idx] = self.map_walls[map_ids]
-        self.n_tunnels[idx] = self.map_n_tunnels[map_ids]
+        self.n_reachable[idx] = self.map_n_reachable[map_ids]
         self.positions[idx] = starts[:, None, :].expand(-1, self.n_agents, -1)
         self.headings[idx] = torch.randint(
             len(HEADINGS), (len(idx), self.n_agents), generator=self.rng
@@ -282,7 +303,7 @@ class TunnelEnv(EnvBase):
 
     def coverage(self) -> torch.Tensor:
         explored_tunnels = (~self.walls & self.explored).flatten(1).sum(-1)
-        return explored_tunnels / self.n_tunnels
+        return (explored_tunnels / self.n_reachable).clamp(max=1)
 
     def _drone_counts(self) -> torch.Tensor:
         return drone_counts(self.positions, *self.walls.shape[1:])

@@ -8,6 +8,8 @@ from src.algo.base import SharedMemory
 
 
 class Frontier(SharedMemory):
+    state = SharedMemory.state + ("known", "visited", "dist", "dirty")
+
     def reset(self) -> None:
         env = self.env
         _, height, width = env.walls.shape

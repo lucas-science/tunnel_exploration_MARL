@@ -123,6 +123,10 @@ class Communication(nn.Module):
         self.last_observation = torch.zeros(n, a, obs_size, device=device)
         self.prev_observation = torch.zeros_like(self.last_observation)
 
+    def keep(self, idx: torch.Tensor) -> None:
+        for name in ("routing", "messages_received_by_drones", "messages", "last_observation", "prev_observation"):
+            setattr(self, name, getattr(self, name)[idx])
+
     def clear(self, idx: torch.Tensor) -> None:
         self.routing = self.routing.clone()
         self.routing[idx] = 0

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import re
+from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -68,3 +69,17 @@ class TunnelMap:
     @property
     def n_tunnels(self) -> int:
         return int((self.walls == 0).sum())
+
+    @property
+    def n_reachable(self) -> int:
+        free = self.walls == 0
+        seen = {self.start}
+        queue = deque([self.start])
+        while queue:
+            r, c = queue.popleft()
+            for cell in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+                inside = 0 <= cell[0] < free.shape[0] and 0 <= cell[1] < free.shape[1]
+                if inside and free[cell] and cell not in seen:
+                    seen.add(cell)
+                    queue.append(cell)
+        return len(seen)

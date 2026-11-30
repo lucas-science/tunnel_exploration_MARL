@@ -10,6 +10,8 @@ from src.tunnel_env import ACTIONS, GROUP, TunnelEnv
 
 
 class WallFollower(Algorithm):
+    state = Algorithm.state + ("on_wall",)
+
     def __init__(self, env: TunnelEnv, seed: int = 0, side: Literal["left", "right"] = "left") -> None:
         super().__init__(env, seed)
         other = "right" if side == "left" else "left"

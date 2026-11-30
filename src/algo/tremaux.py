@@ -7,6 +7,8 @@ from src.algo.base import SharedMemory
 
 
 class Tremaux(SharedMemory):
+    state = SharedMemory.state + ("marks", "visits", "previous", "turn_back")
+
     def reset(self) -> None:
         env = self.env
         _, height, width = env.walls.shape
