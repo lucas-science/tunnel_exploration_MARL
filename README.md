@@ -141,6 +141,21 @@ A drone whose move was blocked by another drone takes a random legal move with p
 
 To add an algorithm, subclass `src.algo.base.Algorithm`: `reset()` initialises its memory after the environment reset, `decide(td)` returns one action per drone (`(num_envs, n_agents)`, same egocentric actions as the policies) and can read the environment through `self.env`. Then register it in `ALGORITHMS` in `algo/__init__.py`.
 
+## Finer analyses
+
+```bash
+python -m analyze actions runs/<experiment>                    # small_maps/val + big_maps/val
+python -m analyze actions tremaux --maps small_maps/val        # a baseline
+```
+
+`analyze.py` plays the same episodes as `evaluate.py` (same options: `--maps`, `--episodes`, `--patience`, `--seed`, `--device`…) and runs one or more analyses on them, in a single pass. Each one writes to `runs/<experiment>/analyses/<name>/`.
+
+| Analysis | Output |
+| --- | --- |
+| `actions` | share of each action (stay, forward, left, right, back, relative to the drone's heading), per mode and per drone: `actions.csv` (raw counts per run, mode, map and drone), `summary.md`, `<set>/actions.png`, `<set>/actions_by_agent.png` |
+
+To add an analysis, subclass `src.analyses.base.Analysis` (`observer(run, mode, maps)` returns an `Observer` that sees every step, `write(out)` writes the results) and register it in `ANALYSES` in `src/analyses/__init__.py`.
+
 ## Watch an episode
 
 ```bash
@@ -171,6 +186,7 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest
 | `src/algo/` | Non-learned baseline algorithms (random, wall following, Trémaux, frontiers) |
 | `play.py` | Plays and animates one episode of a run or a baseline |
 | `src/evaluation/` | Evaluation: episodes (`evaluators.py`), step observers (`observers.py`), shared CLI options (`cli.py`), parallel jobs (`jobs.py`), outputs (`results.py`) |
+| `analyze.py`, `src/analyses/` | Finer analyses run on the evaluation episodes, one module per analysis |
 | `src/evaluation/table/` | Statistics (`stats.py`), CSV rows (`rows.py`) and `summary.md` / `summary.csv` (`summary.py`) |
 | `src/evaluation/visual/` | Figure style (`style.py`), plots (`plots.py`) and videos (`animation.py`) |
 | `src/utils/` | Memory-aware process pool used by the evaluation (`process_pool.py`), run folder names (`run_name.py`) |
