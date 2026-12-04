@@ -144,17 +144,19 @@ To add an algorithm, subclass `src.algo.base.Algorithm`: `reset()` initialises i
 ## Finer analyses
 
 ```bash
-python -m analyze actions runs/<experiment>                    # small_maps/val + big_maps/val
-python -m analyze actions tremaux --maps small_maps/val        # a baseline
+python -m analyze actions_by_situation runs/<experiment>               # small_maps/val + big_maps/val
+python -m analyze actions_by_situation tremaux --maps small_maps/val # a baseline
+python -m analyze policy_probe runs/<experiment>                # no episode, a few seconds
 ```
 
 `analyze.py` plays the same episodes as `evaluate.py` (same options: `--maps`, `--episodes`, `--patience`, `--seed`, `--device`…) and runs one or more analyses on them, in a single pass. Each one writes to `runs/<experiment>/analyses/<name>/`.
 
 | Analysis | Output |
 | --- | --- |
-| `actions` | share of each action (stay, forward, left, right, back, relative to the drone's heading), per mode and per drone: `actions.csv` (raw counts per run, mode, map and drone), `summary.md`, `<set>/actions.png`, `<set>/actions_by_agent.png` |
+| `actions_by_situation` | probability of each action per drone in each situation seen, relative to the drone's heading. A situation is the free distance forward, left, right and back, and the distance to the first drone seen in each direction (`src/analyses/situations/encoding.py`): `actions_by_situation.csv` (mean ± std over runs, per map set, mode, situation and drone, with the share of steps in that situation, its number of steps `count` and the drone's own `drone_count`), `actions_by_situation_<set>_<mode>.png` (the situations of `SITUATIONS`, no drone in view, with their number of steps `n`), `actions_by_situation_drones_<set>_<mode>.png` (those of `SITUATIONS_WITH_DRONES`) |
+| `policy_probe` | no episode played: builds the observation of the drone `A` in each scene of `src/analyses/situations/constants.py` (full 7x7 scenes, outside = wall) with the env's own perception (rays, diagonals if `diagonal_view`), gives it every ID, and reads the action probabilities of each run's network (masked softmax of the logits). Trained runs without communication only: `policy_probe.csv` (per run, scene and drone), `policy_probe_mean.csv` (mean ± std over runs), `specialization.csv` (mean total variation distance between drones of the same run, against the one between runs for the same drone), `policy_probe.png` and `policy_probe_drones.png` |
 
-To add an analysis, subclass `src.analyses.base.Analysis` (`observer(run, mode, maps)` returns an `Observer` that sees every step, `write(out)` writes the results) and register it in `ANALYSES` in `src/analyses/__init__.py`.
+To add an analysis, subclass `src.analyses.base.Analysis` (`observer(run, mode, maps)` returns an `Observer` that sees every step, `write(out)` writes the results; with `needs_episodes = False`, `collect(run, evaluator)` is called once per run instead and no episode is played) and register it in `ANALYSES` in `src/analyses/__init__.py`.
 
 ## Watch an episode
 

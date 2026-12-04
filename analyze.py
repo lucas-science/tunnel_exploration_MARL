@@ -22,9 +22,18 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
+def play_episodes(evaluator, run: str, analyses: list, map_sets: dict[str, list[str]], args) -> None:
+    for mode in evaluator.modes:
+        for maps in map_sets.values():
+            observers = [analysis.observer(run, mode, maps) for analysis in analyses]
+            evaluator.run_episodes(maps, args.episodes, mode, args.max_steps, args.patience, args.seed, observers)
+
+
 def main() -> None:
     args = parse_args()
     analyses = [ANALYSES[name](args) for name in dict.fromkeys(args.analyses)]
+    probes = [analysis for analysis in analyses if not analysis.needs_episodes]
+    observed = [analysis for analysis in analyses if analysis.needs_episodes]
     map_sets: dict[str, list[str]] = {}
     for name in args.maps:
         map_sets.setdefault(map_set(name), []).append(name)
@@ -32,11 +41,10 @@ def main() -> None:
     with tqdm(total=len(args.runs), unit="run") as progress:
         for run in args.runs:
             with make_evaluator(run, args.n_agents, args.view_range, args.device) as evaluator:
-                for mode in evaluator.modes:
-                    for maps in map_sets.values():
-                        observers = [analysis.observer(run_label(run), mode, maps) for analysis in analyses]
-                        evaluator.run_episodes(maps, args.episodes, mode, args.max_steps, args.patience, args.seed,
-                                               observers)
+                for analysis in probes:
+                    analysis.collect(run_label(run), evaluator)
+                if observed:
+                    play_episodes(evaluator, run_label(run), observed, map_sets, args)
             progress.update()
 
     for analysis in analyses:

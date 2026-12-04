@@ -4,66 +4,27 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-from torch.nn.functional import one_hot
 
 from src.analyses.base import Analysis
-from src.analyses.situations import SITUATION_NAMES, distances_grid, free_distances, situation_name
+from src.analyses.situations.encoding import DRONE_SITUATIONS, WALL_SITUATIONS, observed_situations, situation_name
 from src.evaluation.observers import Observer
 from src.evaluation.table.rows import write_csv
 from src.evaluation.visual import ERROR_KW, STYLE, save
 from src.tunnel_env import ACTIONS, GROUP, TunnelEnv
-from src.tunnel_map import map_family, map_set
+from src.tunnel_map import map_set
 
 DRONE_COLORS = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3", "#937860"]
 
 
-class ActionObserver(Observer):
-    def start(self, env: TunnelEnv, tunnel_maps, td) -> None:
-        self.n_maps = len(tunnel_maps)
-        self.counts = torch.zeros((env.num_envs, env.n_agents, env.n_actions), device=env.device)
-
-    def step(self, env, td, alive, active) -> None:
-        actions = td[GROUP, "action"]
-        self.counts[alive] += one_hot(actions, env.n_actions) * active[:, None, None]
-
-class ActionsChosen(Analysis):
-    """
-    This analysis is used to determine which action was chosen by the user.
-    """
-    name = "actions_chosen"
-    def __init__(self, args) -> None:
-        super().__init__(args)
-        self.seen = []
-        
-    def observer(self, run, mode, maps) -> Observer:
-            spy = ActionObserver()
-            self.seen.append((run, mode, maps, spy))
-            return spy
-    
-    def write(self, out: Path):
-        counts_by_group = {}
-        for (run, mode, maps, spy) in self.seen:
-            group = (map_set(maps[0]), mode)
-            counts_by_group.setdefault(group, []).append(spy.counts.mean(dim=0).cpu().numpy())
-
-        mean_rows = []
-        for (maps_name, mode), counts in counts_by_group.items():
-            values = np.stack(counts)
-            mean_rows += [{"maps": maps_name, "mode": mode, **row} for row in mean_count_rows(values)]
-            plot_bar(out / f"actions_{maps_name}_{mode}", values, ylabel="Mean count per episode")
-        write_csv(out / "actions_mean.csv", mean_rows)
-
-
 class SituationObserver(Observer):
     def start(self, env: TunnelEnv, tunnel_maps, td) -> None:
-        self.view_range = env.view_range
-        self.counts = torch.zeros(env.n_agents, *[env.view_range + 1] * 4, env.n_actions, device=env.device)
+        self.counts = torch.zeros(env.n_agents, *[env.view_range + 1] * 8, env.n_actions, device=env.device)
         self.drones = torch.arange(env.n_agents, device=env.device)
 
     def step(self, env, td, alive, active) -> None:
-        distances = free_distances(td[GROUP, "observation"][active], env.view_range)
+        situations = observed_situations(td[GROUP, "observation"][active], env.view_range)
         actions = td[GROUP, "action"][active]
-        index = (self.drones.expand_as(actions), *distances.unbind(-1), actions)
+        index = (self.drones.expand_as(actions), *situations.unbind(-1), actions)
         self.counts.index_put_(index, torch.ones_like(actions, dtype=self.counts.dtype), accumulate=True)
 
 
@@ -84,29 +45,31 @@ class ActionsBySituation(Analysis):
         for run, mode, maps, spy in self.seen:
             spies_by_group.setdefault((map_set(maps[0]), mode), []).append(spy)
 
-        rows, grids = [], []
+        rows = []
         for (maps_name, mode), spies in spies_by_group.items():
-            view_range = spies[0].view_range
             counts = np.stack([spy.counts.cpu().numpy() for spy in spies])
-            situations = list(np.ndindex(counts.shape[2:-1]))
-            counts = counts.reshape(*counts.shape[:2], len(situations), counts.shape[-1])
+            shape = counts.shape[2:-1]
+            counts = counts.reshape(*counts.shape[:2], -1, counts.shape[-1])
             totals = counts.sum((0, 1, 3))
+            order = np.argsort(-totals)[: np.count_nonzero(totals)]
+            counts, totals = counts[:, :, order], totals[order]
+            situations = [tuple(int(x) for x in np.unravel_index(i, shape)) for i in order]
             with np.errstate(invalid="ignore"):
                 probs = counts / counts.sum(-1, keepdims=True)
 
-            grids.append(f"## {maps_name} {mode}\n")
-            for i in np.argsort(-totals)[: np.count_nonzero(totals)]:
-                name, share = situation_name(situations[i]), totals[i] / totals.sum()
-                rows += [{"maps": maps_name, "mode": mode, "situation": name, "share": share, **row}
-                         for row in mean_count_rows(probs[:, :, i])]
-                grid = "\n".join(distances_grid(situations[i], view_range))
-                grids.append(f"{name} ({share:.1%})\n```\n{grid}\n```\n")
-            index = {d: i for i, d in enumerate(situations)}
-            named = [index[d] for d in SITUATION_NAMES if d in index and totals[index[d]] > 0]
-            plot_situations(out / f"actions_by_situation_{maps_name}_{mode}",
-                            [probs[:, :, i] for i in named], [situation_name(situations[i]) for i in named])
+            for i, situation in enumerate(situations):
+                name, share = situation_name(situation), totals[i] / totals.sum()
+                rows += [{"maps": maps_name, "mode": mode, "situation": name, "share": share,
+                          "count": int(totals[i]), "drone_count": int(counts[:, d, i].sum()), **row}
+                         for d, row in enumerate(mean_count_rows(probs[:, :, i]))]
+
+            index = {situation: i for i, situation in enumerate(situations)}
+            for suffix, named in (("", WALL_SITUATIONS), ("_drones", DRONE_SITUATIONS)):
+                shown = [index[situation] for situation in named if situation in index]
+                plot_situations(out / f"actions_by_situation{suffix}_{maps_name}_{mode}",
+                                [probs[:, :, i] for i in shown],
+                                [f"{situation_name(situations[i])}\nn = {int(totals[i])}" for i in shown])
         write_csv(out / "actions_by_situation.csv", rows)
-        (out / "situations.md").write_text("\n".join(grids))
 
 
 def mean_std(values: np.ndarray) -> tuple[np.ndarray, np.ndarray | None]:
@@ -142,24 +105,14 @@ def drone_legend(fig: plt.Figure, ax: plt.Axes) -> None:
                handlelength=1.0, columnspacing=1.0)
 
 
-def plot_bar(path: Path, values: np.ndarray, ylabel: str) -> None:
-    with plt.rc_context(STYLE):
-        fig, ax = plt.subplots(figsize=(3.4, 2.6))
-        draw_bars(ax, values)
-        ax.set_ylabel(ylabel)
-        drone_legend(fig, ax)
-        fig.tight_layout(rect=(0, 0, 1, 0.9))
-        save(fig, path)
-
-
 def plot_situations(path: Path, probs: list[np.ndarray], names: list[str]) -> None:
-    n_cols = 4
+    n_cols = 3
     n_rows = -(-len(probs) // n_cols)
     with plt.rc_context(STYLE):
-        fig, axes = plt.subplots(n_rows, n_cols, figsize=(6.9, 1.9 * n_rows), sharey=True, squeeze=False)
+        fig, axes = plt.subplots(n_rows, n_cols, figsize=(6.9, 2.1 * n_rows), sharey=True, squeeze=False)
         for ax, values, name in zip(axes.flat, probs, names):
             draw_bars(ax, values)
-            ax.set_title(name)
+            ax.set_title(name, fontsize=8)
             ax.set_ylim(0, 1)
             ax.tick_params(axis="x", labelrotation=45)
         for ax in axes.flat[len(probs):]:
@@ -167,5 +120,5 @@ def plot_situations(path: Path, probs: list[np.ndarray], names: list[str]) -> No
         for ax in axes[:, 0]:
             ax.set_ylabel("Probability")
         drone_legend(fig, axes.flat[0])
-        fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / (1.9 * n_rows)))
+        fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / (2.1 * n_rows)))
         save(fig, path)
