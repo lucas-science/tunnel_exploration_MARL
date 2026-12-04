@@ -13,7 +13,7 @@
 | MLP + ID, récompense mixte | greedy | 97.2 % ± 0.5 | 66.6 % ± 1.3 | 90.8 % ± 2.2 | 50 ± 2 |
 | MLP + ID, récompense mixte | stochastic | 99.3 % ± 0.1 | 81.6 % ± 3.5 | 99.2 % ± 0.4 | 50 ± 1 |
 | Aléatoire | baseline | 72.0 % | 8.8 % | 30.7 % | 327 |
-| Aléatoire vers l'avant | baseline | 65.7 % | 0.7 % | 17.1 % | 73 |
+| Aléatoire vers l'avant | baseline | 98.0 % | 76.7 % | — | — |
 | Main gauche | baseline | 92.2 % | 43.3 % | 75.2 % | 94 |
 | Main droite | baseline | 89.0 % | 40.2 % | 68.6 % | 93 |
 
@@ -34,7 +34,7 @@
 | MLP + ID, récompense mixte | greedy | 73.2 % ± 3.8 | 0.5 % ± 1.0 | 27.2 % ± 6.1 | 897 ± 42 |
 | MLP + ID, récompense mixte | stochastic | 89.6 % ± 1.1 | 4.2 % ± 2.4 | 64.6 % ± 6.5 | 921 ± 28 |
 | Aléatoire | baseline | 30.1 % | 0.0 % | 2.1 % | 4253 |
-| Aléatoire vers l'avant | baseline | 30.5 % | 0.0 % | 0.0 % | — |
+| Aléatoire vers l'avant | baseline | 90.2 % | 21.9 % | — | — |
 | Main gauche | baseline | 78.2 % | 14.3 % | 31.9 % | 892 |
 | Main droite | baseline | 79.5 % | 14.3 % | 31.9 % | 930 |
 
@@ -65,7 +65,7 @@ Moyenne sur les graines, 2 cartes par famille.
 | MLP + ID, récompense mixte | greedy | 98.0 | 99.9 | 87.8 | 99.1 | 98.8 | 98.6 | 98.1 |
 | MLP + ID, récompense mixte | stochastic | 98.9 | 100.0 | 98.5 | 99.3 | 99.6 | 99.9 | 99.0 |
 | Aléatoire | baseline | 60.3 | 69.5 | 66.3 | 82.8 | 56.0 | 86.3 | 82.7 |
-| Aléatoire vers l'avant | baseline | 62.8 | 66.2 | 42.3 | 44.3 | 86.3 | 91.3 | 66.4 |
+| Aléatoire vers l'avant | baseline | 99.6 | 99.2 | 93.4 | 98.2 | 99.7 | 99.3 | 96.8 |
 | Main gauche | baseline | 93.3 | 100.0 | 100.0 | 93.7 | 90.2 | 81.6 | 86.8 |
 | Main droite | baseline | 82.7 | 97.7 | 100.0 | 89.7 | 87.9 | 78.2 | 86.8 |
 
@@ -82,19 +82,19 @@ Moyenne sur les graines, 2 cartes par famille.
 | MLP + ID, récompense mixte | greedy | 73.3 | 71.2 | 43.5 | 75.2 | 85.2 | 80.4 | 83.5 |
 | MLP + ID, récompense mixte | stochastic | 82.8 | 91.0 | 82.7 | 89.0 | 96.1 | 93.6 | 91.8 |
 | Aléatoire | baseline | 28.1 | 20.6 | 31.9 | 23.2 | 16.6 | 49.6 | 40.6 |
-| Aléatoire vers l'avant | baseline | 17.4 | 24.9 | 19.8 | 56.4 | 31.8 | 22.3 | 41.0 |
+| Aléatoire vers l'avant | baseline | 89.1 | 95.3 | 71.1 | 94.2 | 92.5 | 94.1 | 95.1 |
 | Main gauche | baseline | 81.4 | 77.8 | 100.0 | 69.6 | 88.6 | 51.6 | 78.4 |
 | Main droite | baseline | 77.9 | 82.1 | 100.0 | 71.1 | 88.9 | 53.5 | 82.8 |
 
 ## Observations
 
 - **RL contre aléatoire (Q1)** : avec l'arrêt sur stagnation, l'aléatoire ne compense plus son inefficacité par la durée de l'épisode (72.0 % sur les petites cartes, 30.1 % sur les grandes). Toutes les combinaisons condition × mode le dépassent de plus de 5 points, sauf une : MLP, récompense groupée, greedy sur les grandes cartes (34.5 % contre 30.1 %). L'écart maximal est de 27.3 points sur les petites cartes (MLP + ID, mixte, stochastique : 99.3 %) et de 59.8 points sur les grandes (MLP, mixte, stochastique : 89.9 %).
-- **Aléatoire vers l'avant** : il ne fait pas mieux que l'aléatoire uniforme (65.7 % contre 72.0 % sur les petites cartes, 30.5 % contre 30.1 % sur les grandes). Il est rapide quand il réussit (73 pas pour 90 % contre 327), mais se bloque dans les boucles et les peignes (`comb` 42.3 %, `corner_start_deadend` 44.3 % sur les petites cartes) : un biais de direction fixe, sans mémoire, ne suffit pas.
+- **Aléatoire vers l'avant** : depuis le correctif du 30/11 (même priorité pour avancer et tourner, demi-tour en dernier recours), il atteint 98.0 % sur les petites cartes et 90.2 % sur les grandes, au niveau de la meilleure condition RL (99.3 % et 89.6 %) et au-dessus du suivi de mur. Sa seule faiblesse nette est `comb` (93.4 % et 71.1 %). L'ancienne version, qui préférait avancer, se bloquait dans les boucles et les peignes (65.7 % et 30.5 %). Il a été réévalué seul : ses épisodes n'ont pas de colonne pour 90 %.
 - **RL contre suivi de mur** : sur les petites cartes, la meilleure condition (MLP + ID, mixte, stochastique) dépasse la main gauche de 7.1 points (99.3 % contre 92.2 %), atteint 90 % presque deux fois plus vite (50 pas contre 94) et résout presque deux fois plus d'épisodes (81.6 % contre 43.3 %). Sur les grandes cartes, les deux conditions à récompense mixte en stochastique dépassent le suivi de mur d'environ 10 points (89.6 à 89.9 % contre 78.2 à 79.5 %), avec deux fois plus d'épisodes à 90 % (64.6 à 70.7 % contre 31.9 %). Le suivi de mur garde l'avantage sur `comb` (100 %), un arbre qu'il parcourt entièrement, et résout autant d'épisodes complets (14.3 %) que la meilleure condition RL sur ce critère.
 - **Greedy contre stochastique** : le greedy est toujours moins bon, surtout sur les grandes cartes (34.5 à 73.2 %), où il reste sous le suivi de mur. Sans mémoire, une politique déterministe tourne en boucle ; le bruit de l'échantillonnage sert de mécanisme d'échappement.
 - **Identifiant** : l'ID améliore le greedy dans les deux récompenses (grandes cartes : 34.5 → 56.5 % en groupée, 39.7 → 73.2 % en mixte), ce qui va dans le sens de l'hypothèse d'un biais de direction propre à chaque drone. En stochastique, le gain en couverture est faible (+0.4 à +2.0 points, et -0.3 sur les grandes cartes en mixte), mais l'ID réduit le nombre de pas pour 90 % sur les grandes cartes (1404 → 1232 en groupée, 1261 → 921 en mixte).
 - **Récompense mixte** : meilleure que la groupée dans les 8 comparaisons de couverture, en particulier sur les grandes cartes en stochastique (78.9 → 89.9 % sans ID, 80.9 → 89.6 % avec ID).
-- **Meilleure condition RL** : MLP + ID, récompense mixte, stochastique (99.3 % ± 0.1 sur les petites cartes, 89.6 % ± 1.1 sur les grandes ; 50 et 921 pas pour 90 %). Sur les grandes cartes, elle atteint 90 % aussi vite que le suivi de mur (921 contre 892 à 930 pas), mais deux fois plus souvent.
+- **Meilleure condition RL** : MLP + ID, récompense mixte, stochastique (99.3 % ± 0.1 sur les petites cartes, 89.6 % ± 1.1 sur les grandes ; 50 et 921 pas pour 90 %). Sur les grandes cartes, elle atteint 90 % aussi vite que le suivi de mur (921 contre 892 à 930 pas), mais deux fois plus souvent. En couverture finale, l'aléatoire vers l'avant fait jeu égal avec elle (90.2 % contre 89.6 %).
 - **Familles difficiles** : sur les grandes cartes, `bottleneck` reste la plus dure pour le RL en stochastique (57.7 à 82.8 %).
 
 Les figures se régénèrent avec `.venv/bin/python doc/resultats/make_figures.py` (lit les `summary.csv` de `runs/`).
