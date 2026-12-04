@@ -43,6 +43,33 @@ GROUP = "drone"
 
 
 class TunnelEnv(EnvBase):
+    """Environnement vectorisé, n épisodes joués en parallèle, a drones par épisode.
+
+    **Dimensions**
+
+    - `num_envs` (n) : nombre d'épisodes en parallèle, diminue quand `keep` retire des épisodes
+    - `n_agents` (a) : nombre de drones par épisode
+    - `n_actions` : nombre d'actions possibles (`ACTIONS`)
+
+    **État de chaque épisode** (H, W = taille de la plus grande carte, marge de murs comprise)
+
+    - `positions` (n, a, 2) : (ligne, colonne) de chaque drone, marge comprise
+    - `headings` (n, a) : cap de chaque drone, indice dans `HEADINGS`
+    - `walls` (n, H, W) : True sur un mur
+    - `explored` (n, H, W) : True sur une case déjà visitée
+    - `map_ids` (n,) : indice de la carte jouée
+    - `n_reachable` (n,) : nombre de cases atteignables depuis le départ
+    - `n_steps` (n,) : nombre de pas joués
+    - `steps_without_discovery` (n,) : nombre de pas depuis la dernière case découverte
+    - `patience` (n,) : valeur de `steps_without_discovery` qui tronque l'épisode
+
+    **Autres attributs**
+
+    - `view_range` : portée des rayons, et largeur de la marge de murs
+    - `max_steps` : nombre de pas maximal d'un épisode
+    - `comm` : canal de communication, None s'il est désactivé
+    """
+
     def __init__(
         self,
         maps: TunnelMap | Sequence[TunnelMap],
@@ -67,6 +94,7 @@ class TunnelEnv(EnvBase):
         super().__init__(batch_size=torch.Size([num_envs]), device=device)
         self.num_envs = num_envs
         self.n_agents = n_agents
+        self.n_actions = len(ACTIONS)
         self.view_range = view_range
         self.max_steps = max_steps
         self.step_penalty = step_penalty
@@ -176,7 +204,7 @@ class TunnelEnv(EnvBase):
             {"coverage": Unbounded(shape=per_agent, device=dev)}, shape=per_agent
         )
         self.observation_spec[GROUP]["action_mask"] = Categorical(
-            2, shape=per_agent + (len(ACTIONS),), dtype=torch.bool, device=dev
+            2, shape=per_agent + (self.n_actions,), dtype=torch.bool, device=dev
         )
         if self.comm is not None:
             obs_spec = self.observation_spec[GROUP, "observation"]
@@ -190,7 +218,7 @@ class TunnelEnv(EnvBase):
                 2, shape=(n, *self.state_shape), dtype=torch.bool, device=dev
             )
         self.action_spec = self._per_agent(
-            "action", Categorical(len(ACTIONS), shape=per_agent, device=dev)
+            "action", Categorical(self.n_actions, shape=per_agent, device=dev)
         )
         self.reward_spec = self._per_agent(
             "reward", Unbounded(shape=per_agent + (1,), device=dev)
