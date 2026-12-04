@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import torch
 
-from src.simulation.geometry import CELL_FEATURES, DIAGONALS, VIEW_DIRECTIONS
+from src.simulation.geometry import CELL_FEATURES, DIAGONALS, DIRECTIONS, TURNS, VIEW_DIRECTIONS, relative_steps
 
 if TYPE_CHECKING:
     from src.tunnel_env import TunnelEnv
@@ -47,9 +47,38 @@ def shares_cell(positions: torch.Tensor, counts: torch.Tensor) -> torch.Tensor:
     return counts[env, positions[..., 0], positions[..., 1]] > 1
 
 
-def action_masks(
-    walls: torch.Tensor, positions: torch.Tensor, steps: torch.Tensor
+def headed_steps(headings: torch.Tensor) -> torch.Tensor:
+    device = headings.device
+    return relative_steps(DIRECTIONS.to(device), TURNS.to(device), headings)
+
+
+def observations(
+    walls: torch.Tensor,
+    positions: torch.Tensor,
+    headings: torch.Tensor,
+    counts: torch.Tensor,
+    view_range: int,
+    diagonal_view: bool,
+    hot_vector: bool,
 ) -> torch.Tensor:
+    """Observations sans communication : walls (n, H, W), positions (n, a, 2), headings (n, a), counts (n, H, W)."""
+    steps = headed_steps(headings)
+    distances = torch.arange(1, view_range + 1, device=walls.device)
+    seen, ray_end, end_blocked = rays(walls, positions, steps, distances, counts)
+    parts = [seen]
+    if diagonal_view:
+        parts.append(diagonal_cells(walls, ray_end, end_blocked, steps, counts))
+    parts.append(shares_cell(positions, counts).unsqueeze(-1))
+    if hot_vector:
+        n, a = positions.shape[:2]
+        parts.append(torch.eye(a, device=walls.device).expand(n, -1, -1))
+    return torch.cat([p.float() for p in parts], dim=-1)
+
+
+def action_masks(
+    walls: torch.Tensor, positions: torch.Tensor, headings: torch.Tensor
+) -> torch.Tensor:
+    steps = headed_steps(headings)
     env = torch.arange(walls.shape[0], device=walls.device)[:, None, None]
     targets = positions[:, :, None] + steps
     free = ~walls[env, targets[..., 0], targets[..., 1]]

@@ -22,7 +22,6 @@ from src.simulation.geometry import (
     TURNS,
     VIEW_DIRECTIONS,
     drone_counts,
-    relative_steps,
 )
 from src.simulation.movement import resolve_moves
 from src.tunnel_map import TunnelMap
@@ -165,8 +164,6 @@ class TunnelEnv(EnvBase):
         self.steps_without_discovery = torch.zeros_like(self.n_steps)
         self.directions = DIRECTIONS.to(device)
         self.turns = TURNS.to(device)
-        self.distances = torch.arange(1, self.view_range + 1, device=device)
-        self.agent_ids = torch.eye(a, dtype=torch.bool, device=device)
         if self.comm is not None:
             self.comm.allocate(n, a, self.obs_size, device)
 
@@ -336,30 +333,17 @@ class TunnelEnv(EnvBase):
     def _drone_counts(self) -> torch.Tensor:
         return drone_counts(self.positions, *self.walls.shape[1:])
 
-    def _relative_steps(self) -> torch.Tensor:
-        return relative_steps(self.directions, self.turns, self.headings)
-
     def _observations(self) -> torch.Tensor:
-        counts = self._drone_counts()
-        steps = self._relative_steps()
-        seen, ray_end, end_blocked = perception.rays(
-            self.walls, self.positions, steps, self.distances, counts
+        observations = perception.observations(
+            self.walls, self.positions, self.headings, self._drone_counts(),
+            self.view_range, self.diagonal_view, self.hot_vector,
         )
-        parts = [seen]
-        if self.diagonal_view:
-            parts.append(
-                perception.diagonal_cells(self.walls, ray_end, end_blocked, steps, counts)
-            )
-        parts.append(perception.shares_cell(self.positions, counts).unsqueeze(-1))
-        if self.hot_vector:
-            parts.append(self.agent_ids.expand(self.num_envs, -1, -1))
-        parts = [p.float() for p in parts]
-        if self.comm is not None:
-            parts.append(self.comm.messages_received_by_drones)
-        return torch.cat(parts, dim=-1)
+        if self.comm is None:
+            return observations
+        return torch.cat([observations, self.comm.messages_received_by_drones], dim=-1)
 
     def _action_masks(self) -> torch.Tensor:
-        return perception.action_masks(self.walls, self.positions, self._relative_steps())
+        return perception.action_masks(self.walls, self.positions, self.headings)
 
     def _global_map(self) -> torch.Tensor:
         if self.walls.shape[1:] != self.state_shape[:2]:
