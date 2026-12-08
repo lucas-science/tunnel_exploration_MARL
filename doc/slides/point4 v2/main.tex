@@ -66,14 +66,15 @@
     \multicolumn{1}{l}{Question} & Métrique & \multicolumn{1}{l}{Mesure} \\
     \midrule
     Explore-t-il ? & Couverture finale & cases atteignables explorées à la fin \\
-    Est-ce fiable ? & Épisodes à 90 \% & part des épisodes qui atteignent 90 \% \\
-    Est-ce rapide ? & Pas pour 90 \% & sur les épisodes qui y arrivent \\
-    Comment ? & Courbe de couverture & couverture moyenne par pas, avec IC \\
+    Est-ce rapide ? & Couverture en temps normalisé & couverture moyenne après $t = k\,T^*$ pas \\
     \bottomrule
   \end{tabular}
 
   \vfill
-  \raggedright\footnotesize\textit{IC : intervalle de confiance à 95 \%sur les 5 graines}
+  \raggedright
+  {\footnotesize\setlength{\parskip}{0.2em}%
+    $T^*$ = cases atteignables / nombre de drones : temps minimal si chaque drone découvre une case à chaque pas\par
+    Tous les épisodes comptent : un épisode terminé garde sa couverture finale, aucun n'est écarté\par}
 \end{frame}
 
 \begin{frame}{Q1 : sans mémoire ni communication, le RL bat-il l'aléatoire ?}
@@ -98,7 +99,7 @@
       Apprises & MLP, MLP + ID \\
       & récompense groupée ou mixte \\
       \midrule
-      Baselines & aléatoire, aléatoire vers l'avant, main gauche, main droite \\
+      Baselines & aléatoire, aléatoire vers l'avant, main gauche \\
       \bottomrule
     \end{tabular}
   \end{columns}
@@ -176,24 +177,15 @@
   {\footnotesize Couverture finale sur \emph{val}. : moyenne $\pm$ écart-type sur 5 graines.}
 \end{frame}
 
-\begin{frame}{Rapidité d'exploration}
-  \begin{columns}[T]
-    \column{0.38\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{steps_to_90_small}
-
-    \small Petites cartes
-    \column{0.38\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{steps_to_90_big}
-
-    \small Grandes cartes
-  \end{columns}
+\begin{frame}{Sur les grandes cartes, le stochastique reste le plus rapide}
+  \centering
+  \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{coverage_normalised_time}
 
   \vfill
+  \raggedright
   {\footnotesize\setlength{\parskip}{0.2em}%
-    Moyenne sur les épisodes qui atteignent 90 \% sur \emph{val}, $\pm$ écart-type sur 5 graines.\par
-    Baselines aléatoires non montrées car elle diverge trop.\par}
+    \textbf{a} : petites cartes, \textbf{b} : grandes cartes. Sur \emph{val}, moyenne $\pm$ écart-type sur 5 graines, baselines sur un seul run.\par
+    $T^*$ = cases atteignables / 4 drones : temps minimal si chaque drone découvre une case à chaque pas.\par}
 \end{frame}
 
 \begin{frame}{Sur \emph{deceptive}, la politique apprise ne stagne pas}

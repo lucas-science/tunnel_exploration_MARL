@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -12,6 +13,7 @@ import numpy as np
 from matplotlib.patches import Patch
 
 from src.evaluation.visual import ERROR_KW, MODE_COLORS, MODE_LABELS, STYLE, save
+from src.tunnel_map import TunnelMap
 
 RUNS = ROOT / "runs"
 OUT = Path(__file__).resolve().parent / "figures"
@@ -25,10 +27,18 @@ BASELINES = {
     "Baseline_random": "Random",
     "Baseline_random_forward": "Random forward",
     "Baseline_left_hand": "Left wall",
-    "Baseline_right_hand": "Right wall",
 }
 MAP_SETS = {"small_maps": "small", "big_maps": "big"}
 RL_MODES = ["greedy", "stochastic"]
+N_AGENTS = 4
+TAU = np.linspace(0, 8, 161)
+CURVES = {
+    ("ExperienceMLPHotVectorMixte", "stochastic"): ("MLP + ID, mixed (stoch.)", "#DD8452", "-"),
+    ("ExperienceMLPHotVectorMixte", "greedy"): ("MLP + ID, mixed (greedy)", "#4C72B0", "-"),
+    ("Baseline_random_forward", "baseline"): ("Random forward", "#55A868", "-"),
+    ("Baseline_left_hand", "baseline"): ("Left wall", "#C44E52", "--"),
+    ("Baseline_random", "baseline"): ("Random", "#8172B3", ":"),
+}
 
 
 def value(row: dict, key: str) -> float:
@@ -114,8 +124,46 @@ def plot_ablation(scores: dict, maps: str = "big_maps") -> None:
         save(fig, OUT / "ablation_id_reward")
 
 
+def load_normalised_curves(exp: str) -> dict[tuple[str, str], np.ndarray]:
+    curves = defaultdict(dict)
+    with open(RUNS / exp / "evaluation" / "coverage_per_map.csv") as f:
+        for r in csv.DictReader(f):
+            curves[r["maps"], r["mode"], r["run"], r["map"]][int(r["step"])] = float(r["coverage"])
+    t_star = {name: TunnelMap.from_name(name).n_reachable / N_AGENTS for *_, name in curves}
+    per_run = defaultdict(lambda: defaultdict(list))
+    for (maps, mode, run, name), c in curves.items():
+        steps = np.array(sorted(c))
+        cov = np.array([c[s] for s in steps])
+        per_run[maps, mode][run].append(np.interp(TAU * t_star[name], steps, cov, right=cov[-1]))
+    return {k: 100 * np.array([np.mean(m, 0) for m in runs.values()]) for k, runs in per_run.items()}
+
+
+def plot_normalised_coverage() -> None:
+    data = {exp: load_normalised_curves(exp) for exp in {exp for exp, _ in CURVES}}
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, 2, figsize=(6.9, 2.6), sharey=True)
+        for ax, maps, letter in zip(axes, MAP_SETS, "ab"):
+            for (exp, mode), (label, color, ls) in CURVES.items():
+                c = data[exp][maps, mode]
+                mean = c.mean(0)
+                if len(c) > 1:
+                    std = c.std(0, ddof=1)
+                    ax.fill_between(TAU, mean - std, mean + std, color=color, alpha=0.2, lw=0)
+                ax.plot(TAU, mean, color=color, ls=ls, lw=1.6, label=label if letter == "a" else None)
+            ax.axvline(1, color="0.6", lw=0.8, ls=":")
+            ax.set_xlim(TAU[0], TAU[-1])
+            ax.set_ylim(0, 100)
+            ax.set_xlabel(r"Steps / $T^*$")
+            ax.text(-0.12, 1.04, letter, transform=ax.transAxes, fontsize=11, fontweight="bold")
+        axes[0].set_ylabel("Coverage (%)")
+        fig.legend(loc="upper center", ncol=len(CURVES), bbox_to_anchor=(0.5, 1.0), handlelength=1.8)
+        fig.tight_layout(rect=(0, 0, 1, 0.88))
+        save(fig, OUT / "coverage_normalised_time")
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     data = load()
     plot_final_coverage(data)
     plot_ablation(data)
+    plot_normalised_coverage()

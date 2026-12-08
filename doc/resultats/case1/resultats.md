@@ -48,6 +48,12 @@
 
 *Couverture finale des 4 conditions RL sur `big_maps/val`. Teinte claire : sans ID, foncée : avec ID. Trait pointillé : baseline aléatoire.*
 
+## Rapidité d'exploration
+
+<img src="figures/coverage_normalised_time.png" alt="Couverture en temps normalisé" width="90%">
+
+*Couverture en fonction du temps normalisé sur *val* (a : petites cartes, b : grandes cartes). T\* = cases atteignables / 4 drones, le temps minimal si chaque drone découvre une case à chaque pas (≈ 19 pas sur les petites cartes, ≈ 192 sur les grandes). Tous les épisodes comptent, la couverture restant figée après la fin. RL : moyenne ± écart-type sur 5 graines, baselines : un seul run.*
+
 ## Couverture finale par famille de cartes (%)
 
 Moyenne sur les graines, 2 cartes par famille.
