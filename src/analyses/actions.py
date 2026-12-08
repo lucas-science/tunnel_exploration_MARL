@@ -1,20 +1,18 @@
-import warnings
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
 from src.analyses.base import Analysis
+from src.analyses.plots import mean_std, plot_situations
+from src.analyses.situations.constants import SITUATIONS, SITUATIONS_WITH_DRONES
 from src.analyses.situations.encoding import DRONE_SITUATIONS, WALL_SITUATIONS, observed_situations, situation_name
 from src.evaluation.observers import Observer
 from src.evaluation.table.rows import write_csv
-from src.evaluation.visual import ERROR_KW, STYLE, save
 from src.tunnel_env import ACTIONS, GROUP, TunnelEnv
 from src.tunnel_map import map_set
 
-DRONE_COLORS = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3", "#937860"]
-
+SCENES = {**SITUATIONS, **SITUATIONS_WITH_DRONES}
 
 class SituationObserver(Observer):
     def start(self, env: TunnelEnv, tunnel_maps, td) -> None:
@@ -68,14 +66,9 @@ class ActionsBySituation(Analysis):
                 shown = [index[situation] for situation in named if situation in index]
                 plot_situations(out / f"actions_by_situation{suffix}_{maps_name}_{mode}",
                                 [probs[:, :, i] for i in shown],
-                                [f"{situation_name(situations[i])}\nn = {int(totals[i])}" for i in shown])
+                                [f"{situation_name(situations[i])}\nn = {int(totals[i])}" for i in shown],
+                                [SCENES[situation_name(situations[i])] for i in shown])
         write_csv(out / "actions_by_situation.csv", rows)
-
-
-def mean_std(values: np.ndarray) -> tuple[np.ndarray, np.ndarray | None]:
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        return np.nanmean(values, 0), np.nanstd(values, 0, ddof=1) if len(values) > 1 else None
 
 
 def mean_count_rows(values: np.ndarray) -> list[dict]:
@@ -84,41 +77,3 @@ def mean_count_rows(values: np.ndarray) -> list[dict]:
              **{f"mean_{action}": mean[d, a] for a, action in enumerate(ACTIONS)},
              **{f"std_{action}": "" if std is None else std[d, a] for a, action in enumerate(ACTIONS)}}
             for d in range(values.shape[1])]
-
-
-def draw_bars(ax: plt.Axes, values: np.ndarray) -> None:
-    _, n_agents, n_actions = values.shape
-    mean, std = mean_std(values)
-    x = np.arange(n_actions)
-    width = 0.8 / n_agents
-    for d in range(n_agents):
-        ax.bar(x + (d - (n_agents - 1) / 2) * width, mean[d], width, yerr=None if std is None else std[d],
-               color=DRONE_COLORS[d % len(DRONE_COLORS)], error_kw=ERROR_KW, label=f"Drone {d}")
-    ax.set_xticks(x, [action.capitalize() for action in ACTIONS])
-    ax.set_ylim(bottom=0)
-    ax.grid(axis="x", visible=False)
-
-
-def drone_legend(fig: plt.Figure, ax: plt.Axes) -> None:
-    handles, labels = ax.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=len(labels), bbox_to_anchor=(0.5, 1.0),
-               handlelength=1.0, columnspacing=1.0)
-
-
-def plot_situations(path: Path, probs: list[np.ndarray], names: list[str]) -> None:
-    n_cols = 3
-    n_rows = -(-len(probs) // n_cols)
-    with plt.rc_context(STYLE):
-        fig, axes = plt.subplots(n_rows, n_cols, figsize=(6.9, 2.1 * n_rows), sharey=True, squeeze=False)
-        for ax, values, name in zip(axes.flat, probs, names):
-            draw_bars(ax, values)
-            ax.set_title(name, fontsize=8)
-            ax.set_ylim(0, 1)
-            ax.tick_params(axis="x", labelrotation=45)
-        for ax in axes.flat[len(probs):]:
-            ax.axis("off")
-        for ax in axes[:, 0]:
-            ax.set_ylabel("Probability")
-        drone_legend(fig, axes.flat[0])
-        fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / (2.1 * n_rows)))
-        save(fig, path)

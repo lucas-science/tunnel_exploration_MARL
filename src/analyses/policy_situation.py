@@ -1,16 +1,19 @@
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from tensordict import TensorDict
 from torchrl.envs.utils import ExplorationType, set_exploration_type
 
-from src.analyses.actions import mean_count_rows, plot_situations
+from src.analyses.actions import mean_count_rows
+from src.analyses.plots import plot_scene_panels, plot_situations
 from src.analyses.base import Analysis
 from src.analyses.situations.constants import SITUATIONS, SITUATIONS_WITH_DRONES
 from src.analyses.situations.encoding import scene_matrices
 from src.evaluation.evaluators import Evaluator, PolicyEvaluator
 from src.evaluation.table.rows import write_csv
+from src.evaluation.visual import ERROR_KW
 from src.simulation import perception
 from src.tunnel_env import ACTIONS, GROUP
 
@@ -52,10 +55,14 @@ class PolicyBySituation(Analysis):
         write_csv(out / "policy_probe.csv", rows)
         write_csv(out / "policy_probe_mean.csv",
                   [{"scene": name, **row} for s, name in enumerate(names) for row in mean_count_rows(values[:, s])])
-        write_csv(out / "specialization.csv", specialization_rows(values, names))
-        for suffix, scenes in (("", SITUATIONS), ("_drones", SITUATIONS_WITH_DRONES)):
-            shown = [names.index(name) for name in scenes]
-            plot_situations(out / f"policy_probe{suffix}", [values[:, s] for s in shown], [names[s] for s in shown])
+        specialization = specialization_rows(values, names)
+        write_csv(out / "specialization.csv", specialization)
+        plot_specialization(out / "specialization", specialization)
+        for run, probs in self.probs.items():
+            (out / run).mkdir(exist_ok=True)
+            for suffix, scenes in (("", SITUATIONS), ("_drones", SITUATIONS_WITH_DRONES)):
+                plot_situations(out / run / f"policy_probe{suffix}", [probs[None, names.index(name)] for name in scenes],
+                                list(scenes), list(scenes.values()))
 
 
 def mean_pairwise_distance(probs: np.ndarray) -> np.ndarray:
@@ -76,3 +83,20 @@ def specialization_rows(values: np.ndarray, names: list[str]) -> list[dict]:
             row["between_seeds"] = mean_pairwise_distance(values[:, s].transpose(1, 0, 2)).mean()
         rows.append(row)
     return rows
+
+
+def plot_specialization(path: Path, rows: list[dict]) -> None:
+    """Par scène : écart entre drones d'un même run (moyenne ± écart-type sur les runs) et écart entre runs."""
+    def draw(ax: plt.Axes, i: int) -> None:
+        row = rows[i]
+        ax.barh(0, row["between_drones"], 0.7, xerr=row["between_drones_std"] or 0, color="#4C72B0",
+                error_kw=ERROR_KW, label="Between drones of a run")
+        if "between_seeds" in row:
+            ax.barh(1, row["between_seeds"], 0.7, color="#8C8C8C", label="Between runs, same drone")
+        ax.set_xlim(0, 1)
+        ax.set_ylim(1.6, -0.6)
+        ax.set_yticks([])
+        ax.grid(axis="y", visible=False)
+
+    plot_scene_panels(path, [row["scene"] for row in rows], [SCENES[row["scene"]] for row in rows], draw,
+                      xlabel="Total variation distance", row_height=1.0)
