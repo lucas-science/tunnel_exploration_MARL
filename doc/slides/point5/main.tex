@@ -1,0 +1,165 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\graphicspath{{figures/}}
+\definecolor{muted}{gray}{0.45}
+
+\setbeamertemplate{section in toc}[sections numbered]
+\setbeamertemplate{section page}{
+  \centering
+  \begin{minipage}{22em}
+    \raggedright
+    \usebeamercolor[fg]{section title}
+    \usebeamerfont{section title}
+    \insertsectionnumber.~\insertsectionhead\\[-1ex]
+    \usebeamertemplate*{progress bar in section page}
+    \par
+  \end{minipage}
+  \par
+  \vspace{\baselineskip}
+}
+
+\title{Point d'étape n\textsuperscript{o}\,5}
+\subtitle{Exploration de tunnels par une flotte de drones (MARL)}
+\author{Lucas L'HOMME}
+\date{Décembre 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{Au programme}
+  \tableofcontents[hideallsubsections]
+\end{frame}
+
+\section{Rappel du protocole}
+
+\begin{frame}{Q1 : sans mémoire ni communication, le RL bat-il l'aléatoire ?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+    \small
+    \textbf{Questions}
+    \begin{enumerate}\setlength{\itemsep}{0pt}
+      \item La couverture d'une politique RL est-elle supérieure à celle des baselines ?
+      \item Une politique RL peut-elle aller «~plus vite~» que les baselines ?
+      \item La récompense mixte est-elle plus efficace que la récompense groupée ?
+      \item Est-ce que le hot vector permet de rendre les agents singuliers ?
+      \item Les drones réagissent-ils à ceux que voient leurs rayons (cases libres et autres drones) ?
+    \end{enumerate}
+
+    \column{0.41\textwidth}
+    \small
+    \textbf{Hypothèse :} oui, mais de façon limitée
+
+    \vspace{0.6em}
+    {\footnotesize
+    \begin{tabular}{@{}lp{3.5cm}@{}}
+      \toprule
+      Conditions & Variantes \\
+      \midrule
+      Apprises & MLP, MLP + ID \\
+      & récompense groupée ou mixte \\
+      \midrule
+      Baselines & aléatoire, aléatoire vers l'avant, main gauche \\
+      \bottomrule
+    \end{tabular}}
+
+    \vspace{0.6em}
+    \textbf{Critère :} gain $>$ 5 points sur tout l'IC à 95~\%
+  \end{columns}
+
+  \vfill
+  {\footnotesize\setlength{\parskip}{0.2em}%
+    \textbf{Récompense mixte :}
+    $r_i = \alpha\, n_i + (1-\alpha) \sum_j n_j$ \;avec $\alpha = 0.5$
+    \quad {\color{muted}($n_i$ : cases découvertes par le drone $i$)}\par
+    \textbf{Baselines :} même départ, même observation locale, mêmes règles de collision\par}
+\end{frame}
+
+\begin{frame}{La couverture d'une politique RL est-elle supérieure à celle des baselines ?}
+  \begin{columns}[T]
+    \column{0.33\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{final_coverage_small}
+    \small Petites cartes
+    
+    \column{0.33\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{final_coverage_big}
+    \small Grandes cartes
+
+  \end{columns}
+
+  \vfill
+  {\footnotesize Couverture finale sur \emph{val}. : moyenne $\pm$ écart-type sur 5 graines.}
+\end{frame}
+
+\begin{frame}{Ablation, grandes cartes}
+  \centering
+  \includegraphics[height=0.64\textheight]{ablation_id_reward}
+
+  \vfill
+  {\footnotesize Couverture finale sur \emph{val}. : moyenne $\pm$ écart-type sur 5 graines.}
+\end{frame}
+
+\begin{frame}{ Une politiue RL peut-elle aller "plus vite" que les baselines ?}
+  \vfill
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{>{\color{mLightBrown}\bfseries}l >{$\displaystyle}l<{$} >{\color{muted}\footnotesize}l}
+    \toprule
+    1. Proportion explorée & p_e(t) = \frac{n_{m,e}(t)}{N_m} & figée après la fin de l'épisode \\[4pt]
+    2. Temps normalisé & \tau = \frac{t}{T^*_m}, \;\; T^*_m = \max\!\left(\frac{N_m}{n},\, D_m\right) & $T^*_m$ : borne basse [1] \\[4pt]
+    3. Moyenne par graine & C_r(\tau) = \frac{1}{M} \sum_{m=1}^{M} \frac{1}{E} \sum_{e=1}^{E} p_e(\tau\, T^*_m) & sur épisodes et cartes \\[4pt]
+    4. Courbe tracée & \bar C(\tau) = \frac{1}{R} \sum_{r=1}^{R} C_r(\tau) & $\pm$ écart-type des $C_r(\tau)$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1.2em}
+  \raggedright
+  \begin{columns}[T,onlytextwidth]
+    \column{0.6\textwidth}
+    \scriptsize
+    $n_{m,e}(t)$ : cases atteignables explorées au pas $t$ (épisode $e$, carte $m$)\\
+    $N_m$ : cases atteignables de la carte $m$\\
+    $D_m$ : distance du départ à la case atteignable la plus éloignée
+    \column{0.36\textwidth}
+    \scriptsize
+    $n = 4$ drones, \;$M = 14$ cartes\\
+    $E = 30$ épisodes par carte\\
+    $R = 5$ graines
+  \end{columns}
+
+  \vfill
+  {\scriptsize\color{muted}[1] D. Dereniowski, Y. Disser, A. Kosowski, D. Paj\k{a}k, P. Uzna\'nski. \emph{Fast collaborative graph exploration}. Information and Computation, 2015 (ICALP 2013).\par}
+\end{frame}
+
+\begin{frame}{Sur les grandes cartes, le stochastique reste le plus rapide}
+  \centering
+  \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{coverage_normalised_time}
+
+  \vfill
+  \raggedright
+  {\footnotesize\setlength{\parskip}{0.2em}%
+    Sur \emph{val}, moyenne $\pm$ écart-type sur 5 graines, baselines sur un seul run.\par}
+\end{frame}
+
+\section{Ensuite ?}
+
+\begin{frame}{Suite du travail}
+  \begin{enumerate}
+    \item Prochaine étape
+    \item Question ouverte ?
+  \end{enumerate}
+\end{frame}
+
+\end{document}
