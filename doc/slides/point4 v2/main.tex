@@ -73,7 +73,7 @@
   \vfill
   \raggedright
   {\footnotesize\setlength{\parskip}{0.2em}%
-    $T^*$ = cases atteignables / nombre de drones : temps minimal si chaque drone découvre une case à chaque pas\par
+    $T^*$ : borne basse du temps d'exploration, le plus grand entre cases atteignables / nombre de drones et distance du départ à la case la plus éloignée\par
     Tous les épisodes comptent : un épisode terminé garde sa couverture finale, aucun n'est écarté\par}
 \end{frame}
 
@@ -177,6 +177,39 @@
   {\footnotesize Couverture finale sur \emph{val}. : moyenne $\pm$ écart-type sur 5 graines.}
 \end{frame}
 
+\begin{frame}{Le temps de chaque carte est mesuré en unités de son temps idéal}
+  \vfill
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{>{\color{mLightBrown}\bfseries}l >{$\displaystyle}l<{$} >{\color{muted}\footnotesize}l}
+    \toprule
+    1. Proportion explorée & p_e(t) = \frac{n_{m,e}(t)}{N_m} & figée après la fin de l'épisode \\[4pt]
+    2. Temps normalisé & \tau = \frac{t}{T^*_m}, \;\; T^*_m = \max\!\left(\frac{N_m}{n},\, D_m\right) & $T^*_m$ : borne basse [1] \\[4pt]
+    3. Moyenne par graine & C_r(\tau) = \frac{1}{M} \sum_{m=1}^{M} \frac{1}{E} \sum_{e=1}^{E} p_e(\tau\, T^*_m) & sur épisodes et cartes \\[4pt]
+    4. Courbe tracée & \bar C(\tau) = \frac{1}{R} \sum_{r=1}^{R} C_r(\tau) & $\pm$ écart-type des $C_r(\tau)$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1.2em}
+  \raggedright
+  \begin{columns}[T,onlytextwidth]
+    \column{0.6\textwidth}
+    \scriptsize
+    $n_{m,e}(t)$ : cases atteignables explorées au pas $t$ (épisode $e$, carte $m$)\\
+    $N_m$ : cases atteignables de la carte $m$\\
+    $D_m$ : distance du départ à la case atteignable la plus éloignée
+    \column{0.36\textwidth}
+    \scriptsize
+    $n = 4$ drones, \;$M = 14$ cartes\\
+    $E = 30$ épisodes par carte\\
+    $R = 5$ graines
+  \end{columns}
+
+  \vfill
+  {\scriptsize\color{muted}[1] D. Dereniowski, Y. Disser, A. Kosowski, D. Paj\k{a}k, P. Uzna\'nski. \emph{Fast collaborative graph exploration}. Information and Computation, 2015 (ICALP 2013).\par}
+\end{frame}
+
 \begin{frame}{Sur les grandes cartes, le stochastique reste le plus rapide}
   \centering
   \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{coverage_normalised_time}
@@ -185,7 +218,7 @@
   \raggedright
   {\footnotesize\setlength{\parskip}{0.2em}%
     \textbf{a} : petites cartes, \textbf{b} : grandes cartes. Sur \emph{val}, moyenne $\pm$ écart-type sur 5 graines, baselines sur un seul run.\par
-    $T^*$ = cases atteignables / 4 drones : temps minimal si chaque drone découvre une case à chaque pas.\par}
+    $T^* = \max(N/n,\, D)$ : borne basse du temps d'exploration de chaque carte.\par}
 \end{frame}
 
 \begin{frame}{Sur \emph{deceptive}, la politique apprise ne stagne pas}
