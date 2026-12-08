@@ -123,6 +123,7 @@ def build_experiment(args: argparse.Namespace, seed: int) -> TunnelExperiment:
     config.loggers = args.loggers
     config.checkpoint_interval = args.checkpoint_interval
     config.checkpoint_at_end = True
+    config.keep_checkpoints_num = None
     config.exclude_buffer_from_checkpoint = True
     save_folder = RUNS_DIR / args.experiment
     save_folder.mkdir(parents=True, exist_ok=True)

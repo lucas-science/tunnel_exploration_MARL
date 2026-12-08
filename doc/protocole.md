@@ -24,7 +24,7 @@ On fera varier le nombre d'agent dans la simulation.
 Budget d'entraînement	5 120 000 frames par run (--frames 5120000), identique pour toutes les conditions	à 3 M de frames la couverture sur val progressait encore ; un budget fixe rend les conditions comparables à effort égal| Fin d'un épisode d'évaluation | toutes les cases atteignables explorées, ou aucune nouvelle case pendant 2 × le diamètre de la carte (plafond de sécurité 10 000 pas) | l'épisode dure tant que la politique découvre encore quelque chose, quelle que soit la taille de la carte |
 | Budget d'entraînement | 5 120 000 frames par run par défaut (*--frames 5120000*), augmenté si la couverture sur *val* progresse encore sur les dernières frames | on s'assure que la politique a convergé avant de l'évaluer |
 | Collecte | *--n-envs 512 --frames-per-batch 25600*, soit 200 itérations | le budget est un multiple exact du batch, sinon BenchMARL l'arrondit au batch supérieur |
-| Checkpoint évalué | le dernier, à 5 120 000 frames | pas de choix du meilleur checkpoint sur *val*, qui biaiserait la comparaison |
+| Checkpoint évalué | le meilleur sur *val* parmi les 25 checkpoints du run (un toutes les 204 800 frames), selon la couverture finale moyennée sur *small_maps* et *big_maps* et sur les modes greedy et stochastique, 10 épisodes par carte | le score sur *val* devient optimiste par construction : les résultats finaux se lisent sur *test* |
 
 ### 2.2 Données
 

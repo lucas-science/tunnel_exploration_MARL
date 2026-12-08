@@ -21,7 +21,7 @@ Two map sets, `envs/small_maps/` (every map 15×15, used for training by default
 ```bash
 python -m train --sampling-device cuda \
     --n-envs 512 --frames-per-batch 25600 --frames 5120000 \
-    --eval-interval 204800 --checkpoint-interval 512000 \
+    --eval-interval 204800 --checkpoint-interval 204800 \
     --seed 0 1 2 3 4 --experiment <experiment>
 ```
 
@@ -53,7 +53,7 @@ run crash at the end, before the final checkpoint.
 | `--loggers` | `csv tensorboard` | also `wandb` (needs `pip install wandb` + `wandb login`) |
 
 Results go to `runs/<run>/`: one CSV per metric (the key one is
-`coverage_at_episode_end`) and `checkpoints/checkpoint_<frames>.pt`.
+`coverage_at_episode_end`) and `checkpoints/checkpoint_<frames>.pt`. Every checkpoint is kept.
 Without `--checkpoint-interval`, the checkpoint is only written at the end of the run,
 so an interrupted or crashed run loses its policy.
 
@@ -69,8 +69,12 @@ tensorboard --logdir runs # Open http://localhost:6006.
 Put the runs of one experiment in the same folder, one training seed per run:
 
 ```bash
+python -m evaluate runs/<Experience> --select-checkpoint --episodes 10   # once, after training
 python -m evaluate runs/<Experience>
 ```
+
+`--select-checkpoint` plays every checkpoint of every run on the `--maps` (never `test`), in both modes, and keeps the one with the best final coverage averaged over modes and map sets. It writes `checkpoints/selection.csv` (score of each checkpoint) and `checkpoints/best.txt`, which every later evaluation, analysis or `play` reloads. Without `best.txt`, the last checkpoint is used.
+
 | Option | Default | |
 | --- | --- | --- |
 | `--maps` | `small_maps/val big_maps/val` | maps or folders, relative to `envs/`. Use `test` maps only for the final evaluation |
@@ -86,6 +90,8 @@ python -m evaluate runs/<Experience>
 | `--device` | `cuda` if available | device of the environment and the policy. On `cuda`, each (run, mode, map set) is a single batch; on `cpu`, it is split into chunks of maps. Results only match between evaluations with the same device and `--workers` |
 | `--workers` | 8 on cpu, 3 on cuda | upper bound on the parallel processes; fewer run at once when the memory measured for each task does not fit the budget. On `cpu`, each (run, mode, map set) is split into chunks of maps so that a single run or a baseline also uses every worker; the videos are rendered in the same pool |
 | `--memory-fraction` | 0.7 | share of the memory available at launch that the evaluation may use. Tasks start only while their measured memory fits in it |
+| `--select-checkpoint` | off | pick the best checkpoint of each run instead of evaluating (see above) |
+| `--output` | `evaluation` | results subfolder, e.g. `evaluation_test` for `--maps small_maps/test big_maps/test` |
 
 Each run is played in two modes, `greedy` (most likely action) and `stochastic`
 (sampled action). An episode ends when every reachable cell is explored, or when no new cell is found for

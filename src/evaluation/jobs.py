@@ -58,7 +58,9 @@ class StepCounter(Observer):
 
 
 def run_label(run: Path | str) -> str:
-    return run if isinstance(run, str) else run.name
+    if isinstance(run, str):
+        return run
+    return f"{run.parents[1].name}/{run.stem}" if run.suffix == ".pt" else run.name
 
 
 def make_evaluator(run: Path | str, n_agents: int, view_range: int, device: str) -> Evaluator:

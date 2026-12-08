@@ -23,6 +23,7 @@ sys.modules["multi_agent_RL.benchmarl_task"] = benchmarl_task
 sys.modules["benchmarl_task"] = benchmarl_task
 
 Actor = Callable[[TensorDictBase], TensorDictBase]
+BEST_CHECKPOINT = "best.txt"
 
 
 class Evaluator:
@@ -135,7 +136,7 @@ class PolicyEvaluator(Evaluator):
 
     def __init__(self, run_path: Path, device: str = "cpu") -> None:
         self.device = device
-        checkpoint = self.last_checkpoint(run_path)
+        checkpoint = run_path if run_path.suffix == ".pt" else self.checkpoint(run_path)
         self._tmp = tempfile.TemporaryDirectory()
         self.experiment = Experiment.reload_from_file(
             str(checkpoint),
@@ -156,11 +157,18 @@ class PolicyEvaluator(Evaluator):
         self._tmp.cleanup()
 
     @staticmethod
-    def last_checkpoint(run: Path) -> Path:
+    def checkpoints(run: Path) -> list[Path]:
         checkpoints = sorted(run.glob("checkpoints/checkpoint_*.pt"), key=lambda p: int(p.stem.split("_")[-1]))
         if not checkpoints:
             raise FileNotFoundError(f"Aucun checkpoint dans {run / 'checkpoints'}")
-        return checkpoints[-1]
+        return checkpoints
+
+    @classmethod
+    def checkpoint(cls, run: Path) -> Path:
+        best = run / "checkpoints" / BEST_CHECKPOINT
+        if best.is_file():
+            return run / "checkpoints" / best.read_text().strip()
+        return cls.checkpoints(run)[-1]
 
     def make_env(self, tunnel_maps: list[TunnelMap], episodes: int, max_steps: int) -> TunnelEnv:
         env = super().make_env(tunnel_maps, episodes, max_steps)
