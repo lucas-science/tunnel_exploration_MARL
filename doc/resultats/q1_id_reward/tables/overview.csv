@@ -1,0 +1,97 @@
+experiment,label,maps,mode,metric,mean,std,n_runs
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,final_coverage,89.49175451624963,3.9965003586407373,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,solved_rate,30.52380952380952,5.898325985659537,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,reached_90_rate,58.09523809523809,6.366543789105207,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,steps_to_90,72.90414742162207,8.651566412204529,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,final_coverage,34.50893920056876,4.411951130284685,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,solved_rate,0.0,0.0,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,reached_90_rate,5.0,6.933437989790969,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,steps_to_90,628.0431034482758,130.16860521946154,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,final_coverage,96.90027614576474,0.4975370900794295,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,solved_rate,61.38095238095238,2.7530646703928165,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,reached_90_rate,88.14285714285714,2.499433042287762,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,steps_to_90,63.241812604919154,2.085715841130367,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,final_coverage,78.90193706467038,3.1190878309572496,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,solved_rate,1.5714285714285716,1.0459944112613713,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,reached_90_rate,40.19047619047618,7.770809966042449,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,steps_to_90,1403.5258766425923,95.88824431333636,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,final_coverage,94.6948705244632,1.1501391451673528,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,solved_rate,48.047619047619044,7.232375559650345,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,reached_90_rate,80.85714285714285,6.484763233535311,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,steps_to_90,56.65123784538205,1.8762435604731476,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,final_coverage,56.47733464207322,3.3335315513894104,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,solved_rate,0.09523809523809523,0.13041013273932525,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,reached_90_rate,6.571428571428571,3.5817311716460583,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,steps_to_90,848.3065161822306,115.44597987747531,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,final_coverage,97.54692023708706,0.7397308942209749,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,solved_rate,63.76190476190475,5.380636316044133,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,reached_90_rate,91.76190476190477,4.2810821528082075,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,steps_to_90,58.62050518151879,1.1242843430102873,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,final_coverage,80.939022145101,3.221879873582518,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,solved_rate,1.1904761904761907,2.013277919677115,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,reached_90_rate,44.57142857142857,10.159443179342349,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,steps_to_90,1232.221014052919,71.98762148222116,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,final_coverage,90.79255881905554,1.1331479077672184,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,solved_rate,39.476190476190474,4.407656706428412,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,reached_90_rate,74.0952380952381,2.804070575321388,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,steps_to_90,63.18904554285933,3.135439793663847,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,final_coverage,39.73667493781874,1.778361271940724,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,solved_rate,0.0,0.0,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,reached_90_rate,1.1428571428571428,0.8316309141225229,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,steps_to_90,1009.8666666666668,438.95795799699187,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,final_coverage,98.88617958341325,0.21406640915379413,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,solved_rate,76.85714285714285,2.4651769724847243,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,reached_90_rate,97.71428571428572,1.3944333775567874,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,steps_to_90,57.45567589635323,1.6631998095610818,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,final_coverage,89.87816807060014,2.436774115293914,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,solved_rate,14.285714285714285,5.358465445203285,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,reached_90_rate,70.66666666666667,5.63285229198412,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,steps_to_90,1261.31570235168,90.24431454823765,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,final_coverage,97.174398931719,0.5077308600650193,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,solved_rate,66.57142857142857,1.3213749452868175,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,reached_90_rate,90.76190476190477,2.248708372022398,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,steps_to_90,50.01683182527358,1.9327509817106256,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,final_coverage,73.17007705445091,3.842341209746193,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,solved_rate,0.5238095238095238,1.0432810619146022,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,reached_90_rate,27.190476190476186,6.099143094342086,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,steps_to_90,896.5457186028723,42.42028263603474,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,final_coverage,99.31861310913449,0.10346520746138471,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,solved_rate,81.61904761904762,3.4601718332542784,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,reached_90_rate,99.23809523809524,0.39123039821797434,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,steps_to_90,50.295577689961924,1.1721070476180182,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,final_coverage,89.58980489273867,1.0904445712837851,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,solved_rate,4.238095238095238,2.3951954933255792,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,reached_90_rate,64.57142857142857,6.471199056864201,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,steps_to_90,920.7043154754616,27.530537140838863,5
+Baseline_random,Aléatoire,small_maps,baseline,final_coverage,71.9846476011333,nan,1
+Baseline_random,Aléatoire,small_maps,baseline,solved_rate,8.80952380952381,nan,1
+Baseline_random,Aléatoire,small_maps,baseline,reached_90_rate,30.71428571428571,nan,1
+Baseline_random,Aléatoire,small_maps,baseline,steps_to_90,327.48730436230437,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,final_coverage,30.093719809360447,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,solved_rate,0.0,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,reached_90_rate,2.142857142857143,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,steps_to_90,4252.666666666667,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,final_coverage,98.03995517747744,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,solved_rate,76.66666666666667,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,reached_90_rate,nan,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,steps_to_90,nan,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,final_coverage,90.21636819910435,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,solved_rate,21.9047619047619,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,reached_90_rate,nan,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,steps_to_90,nan,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,final_coverage,92.23299081481639,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,solved_rate,43.33333333333333,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,reached_90_rate,75.23809523809524,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,steps_to_90,94.1294341290893,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,final_coverage,78.20389078663928,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,solved_rate,14.285714285714285,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,reached_90_rate,31.90476190476191,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,steps_to_90,892.1671454451346,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,final_coverage,89.01209138333797,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,solved_rate,40.238095238095234,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,reached_90_rate,68.57142857142858,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,steps_to_90,92.94807222691838,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,final_coverage,79.47203564014109,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,solved_rate,14.285714285714285,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,reached_90_rate,31.90476190476191,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,steps_to_90,929.6333333333332,nan,1

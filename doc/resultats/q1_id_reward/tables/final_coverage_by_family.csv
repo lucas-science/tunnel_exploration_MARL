@@ -1,0 +1,169 @@
+experiment,label,maps,mode,family,metric,mean,std,n_runs
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,bottleneck,final_coverage,86.92383213837942,4.560500144931797,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,braided_maze,final_coverage,94.92333336671194,5.777718557347424,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,comb,final_coverage,77.9518833855788,15.492526519682666,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,corner_start_deadend,final_coverage,87.77134555578232,2.331344186957503,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,deceptive,final_coverage,91.29422674576443,3.6387581013854295,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,grid_city,final_coverage,99.074101626873,0.769000324146196,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,organic,final_coverage,88.50355879465738,5.169949100876812,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,bottleneck,final_coverage,98.53429944316545,0.815421423412851,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,braided_maze,final_coverage,99.23000017801922,0.8360289521743357,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,comb,final_coverage,94.72881360848744,1.4824153519273104,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,corner_start_deadend,final_coverage,92.22250678141911,1.6971937501029002,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,deceptive,final_coverage,98.39688793818155,0.41201484017921036,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,grid_city,final_coverage,99.51043210426967,0.17492319535421644,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,organic,final_coverage,95.67899296681087,0.8627195760573106,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,bottleneck,final_coverage,94.4805152118206,2.1232032964747716,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,braided_maze,final_coverage,96.91333371400835,1.010115270698849,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,comb,final_coverage,88.43634676933287,4.92709378310062,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,corner_start_deadend,final_coverage,92.69885551929474,2.231900061252199,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,deceptive,final_coverage,97.04974941412608,2.7525795619805304,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,grid_city,final_coverage,98.39733393987021,0.5147785006861584,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,organic,final_coverage,94.88795910278955,1.2177109965323012,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,bottleneck,final_coverage,98.79484691222508,0.8328630339410441,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,braided_maze,final_coverage,99.26333347956341,0.569405060021271,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,comb,final_coverage,93.71120550235112,3.0921785042874768,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,corner_start_deadend,final_coverage,95.8180497288704,1.7170915885482612,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,deceptive,final_coverage,99.20251047611237,0.1488561034998165,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,grid_city,final_coverage,99.38276197512945,0.22900521974998636,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,organic,final_coverage,96.65573358535767,0.5405595292049059,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,bottleneck,final_coverage,86.37954924503963,13.871256679050422,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,braided_maze,final_coverage,99.1466674208641,0.42904898484463444,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,comb,final_coverage,70.48672319451967,7.918074313819187,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,corner_start_deadend,final_coverage,94.66308099031447,2.9735799114639487,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,deceptive,final_coverage,91.99247058232626,3.8387974093062738,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,grid_city,final_coverage,96.51813236872356,2.562336361539717,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,organic,final_coverage,96.36128793160121,1.8791526766582678,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,bottleneck,final_coverage,99.54227050145468,0.388448042737267,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,braided_maze,final_coverage,99.50666691859563,0.34431888370046193,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,comb,final_coverage,98.01035781701405,0.7365299344082915,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,corner_start_deadend,final_coverage,97.67494897047678,0.35693554797899946,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,deceptive,final_coverage,99.58323309818903,0.23761746173383028,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,grid_city,final_coverage,99.57078983386359,0.26552950672188214,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,organic,final_coverage,98.31498994429907,0.6414560879392791,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,bottleneck,final_coverage,97.96296286582947,0.23825711021570878,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,braided_maze,final_coverage,99.90000001589458,0.14766703100389242,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,comb,final_coverage,87.76082854469618,4.025989020321711,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,corner_start_deadend,final_coverage,99.12926928202313,0.3554045161356435,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,deceptive,final_coverage,98.8392571012179,0.5529643892159904,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,grid_city,final_coverage,98.57542647918066,0.5722834776015324,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,organic,final_coverage,98.05304823319118,1.1238389334404022,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,bottleneck,final_coverage,98.88421899080276,0.3663409106552464,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,braided_maze,final_coverage,99.99333333969116,0.014907105633462257,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,comb,final_coverage,98.52749534447987,0.32080401090984106,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,corner_start_deadend,final_coverage,99.33068672815958,0.11497450904337665,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,deceptive,final_coverage,99.6130021015803,0.05442655344526498,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,grid_city,final_coverage,99.85991056760153,0.11721385834302729,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,organic,final_coverage,99.02164469162622,0.4671013982634576,5
+Baseline_random,Aléatoire,small_maps,baseline,bottleneck,final_coverage,60.323268969853714,nan,1
+Baseline_random,Aléatoire,small_maps,baseline,braided_maze,final_coverage,69.50000017881392,nan,1
+Baseline_random,Aléatoire,small_maps,baseline,comb,final_coverage,66.25423726936181,nan,1
+Baseline_random,Aléatoire,small_maps,baseline,corner_start_deadend,final_coverage,82.83427238464355,nan,1
+Baseline_random,Aléatoire,small_maps,baseline,deceptive,final_coverage,55.95958853761355,nan,1
+Baseline_random,Aléatoire,small_maps,baseline,grid_city,final_coverage,86.30526602268219,nan,1
+Baseline_random,Aléatoire,small_maps,baseline,organic,final_coverage,82.71589984496434,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,bottleneck,final_coverage,99.64814811944962,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,braided_maze,final_coverage,99.2333334684372,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,comb,final_coverage,93.417137414217,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,corner_start_deadend,final_coverage,98.24069331089656,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,deceptive,final_coverage,99.65486953655879,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,grid_city,final_coverage,99.28713351488115,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,organic,final_coverage,96.7983708779017,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,bottleneck,final_coverage,93.30313920974731,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,braided_maze,final_coverage,100.0,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,comb,final_coverage,100.0,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,corner_start_deadend,final_coverage,93.7201155225436,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,deceptive,final_coverage,90.21084487438202,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,grid_city,final_coverage,81.6025004784266,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,organic,final_coverage,86.79433561861515,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,bottleneck,final_coverage,82.70531296730042,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,braided_maze,final_coverage,97.68333335717519,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,comb,final_coverage,100.0,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,corner_start_deadend,final_coverage,89.72506841023763,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,deceptive,final_coverage,87.92168855667114,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,grid_city,final_coverage,78.23729107777278,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,organic,final_coverage,86.81194531420866,nan,1
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,bottleneck,final_coverage,26.220410078763962,4.295581295815183,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,braided_maze,final_coverage,28.83248904844125,2.8704832679976175,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,comb,final_coverage,46.9848388483127,20.13860308485705,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,corner_start_deadend,final_coverage,34.77584900210301,10.436996299317034,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,deceptive,final_coverage,33.14095542331537,8.221990062211914,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,grid_city,final_coverage,35.673113296429314,14.0619273653854,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,organic,final_coverage,35.93491870661577,10.555394370134367,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,bottleneck,final_coverage,57.673507933815316,9.31250370846205,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,braided_maze,final_coverage,91.45270412166914,5.359912035519074,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,comb,final_coverage,86.15953691800436,4.218779545583397,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,corner_start_deadend,final_coverage,88.23450845479964,2.5893273994240396,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,deceptive,final_coverage,71.16622271140416,5.068247587775499,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,grid_city,final_coverage,80.54143173495929,4.262675708779951,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,organic,final_coverage,77.08564757804075,5.333827546769893,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,bottleneck,final_coverage,48.80750238150358,8.630163251500434,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,braided_maze,final_coverage,49.56758706582088,8.393611612647915,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,comb,final_coverage,58.49630934496719,3.3154157725810074,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,corner_start_deadend,final_coverage,63.772150148948036,5.951533952799976,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,deceptive,final_coverage,52.62475380301475,11.126612618992727,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,grid_city,final_coverage,53.05820042888324,4.210095197591516,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,organic,final_coverage,69.0148393213749,2.766620172225639,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,bottleneck,final_coverage,66.42795968552431,4.416839646917672,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,braided_maze,final_coverage,90.12898141145706,2.551681947353113,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,comb,final_coverage,78.5988342165947,10.475892488703984,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,corner_start_deadend,final_coverage,88.41263775527477,3.5536497310233055,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,deceptive,final_coverage,80.21614658832551,5.843837316686153,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,grid_city,final_coverage,78.25183578332265,6.669354825950954,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,organic,final_coverage,84.53675957520804,4.14086052900813,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,bottleneck,final_coverage,20.5116069962581,2.4167649689634985,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,braided_maze,final_coverage,31.416931795577206,6.825237035725637,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,comb,final_coverage,32.63243314127128,2.83921893331427,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,corner_start_deadend,final_coverage,47.29912097752094,9.43118897484091,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,deceptive,final_coverage,32.67887446781,4.095331300722293,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,grid_city,final_coverage,67.72716251015663,6.697140196832222,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,organic,final_coverage,45.89059467613697,15.14316356515944,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,bottleneck,final_coverage,79.4919670522213,5.067641935626992,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,braided_maze,final_coverage,91.86320207516353,5.70057465617972,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,comb,final_coverage,87.55876146753629,3.402774852401335,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,corner_start_deadend,final_coverage,95.65966922044755,0.9013207830183785,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,deceptive,final_coverage,87.50842234492303,5.8442307093140435,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,grid_city,final_coverage,94.11040427287419,0.8802522433155581,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,organic,final_coverage,92.95475006103516,1.293365716640616,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,bottleneck,final_coverage,73.29350755612055,7.989012205280618,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,braided_maze,final_coverage,71.2126035342614,3.7108948667508725,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,comb,final_coverage,43.481844092408814,16.879110946927383,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,corner_start_deadend,final_coverage,75.1566850543022,2.8598694484685354,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,deceptive,final_coverage,85.18916487817962,4.492274481258931,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,grid_city,final_coverage,80.37469273805617,5.378276244092592,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,organic,final_coverage,83.48204152782758,2.7275195379043633,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,bottleneck,final_coverage,82.82591050366563,3.5311955854610604,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,braided_maze,final_coverage,91.03505786259969,1.7759804543602518,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,comb,final_coverage,82.74556277195613,3.896854898804624,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,corner_start_deadend,final_coverage,89.00715925296147,2.8194786093967523,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,deceptive,final_coverage,96.05500783522925,0.47711330883061326,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,grid_city,final_coverage,93.64238125085829,1.5755104489425866,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,organic,final_coverage,91.81755477190018,1.6140435852311958,5
+Baseline_random,Aléatoire,big_maps,baseline,bottleneck,final_coverage,28.07739183306694,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,braided_maze,final_coverage,20.64889876792828,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,comb,final_coverage,31.888702847063545,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,corner_start_deadend,final_coverage,23.212039973586798,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,deceptive,final_coverage,16.586910287539165,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,grid_city,final_coverage,49.6446530893445,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,organic,final_coverage,40.597441866993904,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,bottleneck,final_coverage,89.11700715621312,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,braided_maze,final_coverage,95.26323119799297,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,comb,final_coverage,71.14806612332663,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,corner_start_deadend,final_coverage,94.1776738067468,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,deceptive,final_coverage,92.52232454717159,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,grid_city,final_coverage,94.14903635780017,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,organic,final_coverage,95.13723820447922,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,bottleneck,final_coverage,81.40058159828185,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,braided_maze,final_coverage,77.84825622104108,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,comb,final_coverage,100.0,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,corner_start_deadend,final_coverage,69.60815449555714,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,deceptive,final_coverage,88.56813927491505,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,grid_city,final_coverage,51.598178492859006,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,organic,final_coverage,78.40392542382082,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,bottleneck,final_coverage,77.87229350147147,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,braided_maze,final_coverage,82.07115427280466,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,comb,final_coverage,100.0,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,corner_start_deadend,final_coverage,71.11824204524358,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,deceptive,final_coverage,88.93405626217525,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,grid_city,final_coverage,53.475491205851235,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,organic,final_coverage,82.83301219344139,nan,1

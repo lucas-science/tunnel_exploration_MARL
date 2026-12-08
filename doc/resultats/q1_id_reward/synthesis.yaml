@@ -1,0 +1,67 @@
+question: "Sans mémoire ni communication, le RL bat-il l'aléatoire ? Effet de l'identifiant et de la récompense mixte"
+
+experiments:
+  names:
+    - {name: ExperienceClassiqueMLP, label: "MLP, récompense groupée"}
+    - {name: ExperienceMLPHotVector, label: "MLP + ID, récompense groupée"}
+    - {name: ExperienceClassiqueMLPMixte, label: "MLP, récompense mixte"}
+    - {name: ExperienceMLPHotVectorMixte, label: "MLP + ID, récompense mixte"}
+  vary: [hot_vector, reward_mode]
+
+baselines:
+  - {name: Baseline_random, label: "Aléatoire"}
+  - {name: Baseline_random_forward, label: "Aléatoire vers l'avant"}
+  - {name: Baseline_left_hand, label: "Main gauche"}
+  - {name: Baseline_right_hand, label: "Main droite"}
+
+maps: [small_maps, big_maps]
+modes: [greedy, stochastic]
+
+defaults:
+  labels:
+    ExperienceClassiqueMLP: "MLP"
+    ExperienceMLPHotVector: "MLP + ID"
+    ExperienceClassiqueMLPMixte: "MLP, mixed"
+    ExperienceMLPHotVectorMixte: "MLP + ID, mixed"
+    Baseline_random: "Random"
+    Baseline_random_forward: "Random forward"
+    Baseline_left_hand: "Left wall"
+
+figures:
+  - name: final_coverage
+    kind: bars
+    metric: final_coverage
+    baselines: [Baseline_random, Baseline_random_forward, Baseline_left_hand]
+    ylim: {small_maps: [60, 100], big_maps: [20, 100]}
+
+  - name: ablation_id_reward
+    kind: ablation
+    metric: final_coverage
+    maps: big_maps
+    groups: reward_mode
+    group_labels: {grouped: "Grouped reward", mixed: "Mixed reward"}
+    shade: hot_vector
+    shade_labels: {false: "", true: " + ID"}
+    reference: Baseline_random
+    ylim: [0, 105]
+
+  - name: coverage_normalised_time
+    kind: curves
+    tau_max: 8
+    marker_at: 1
+    panel_titles: {small_maps: "Small maps", big_maps: "Big maps"}
+    series:
+      - {experiment: ExperienceMLPHotVectorMixte, mode: stochastic, label: "MLP + ID, mixed (stoch.)", color: "#DD8452"}
+      - {experiment: ExperienceMLPHotVectorMixte, mode: greedy, label: "MLP + ID, mixed (greedy)", color: "#4C72B0"}
+      - {experiment: Baseline_random_forward, mode: baseline, color: "#55A868"}
+      - {experiment: Baseline_left_hand, mode: baseline, color: "#C44E52", linestyle: "--"}
+      - {experiment: Baseline_random, mode: baseline, color: "#8172B3", linestyle: ":"}
+
+tables:
+  - name: overview
+    metrics: [final_coverage, solved_rate, reached_90_rate, steps_to_90]
+  - name: speed
+    metrics: [{coverage_at: 1}, {coverage_at: 2}, {coverage_auc: 8}]
+  - name: final_coverage_by_family
+    metrics: [final_coverage]
+    by: family

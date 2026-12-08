@@ -1,0 +1,73 @@
+experiment,label,maps,mode,metric,mean,std,n_runs
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,coverage_at_1,57.9794518312528,1.2943654351400489,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,coverage_at_2,80.49965099209831,3.690225521371367,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,greedy,coverage_auc_8,78.93955912344104,3.255065327330654,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,coverage_at_1,25.821660154632163,2.1489463432154188,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,coverage_at_2,30.747617196114287,2.94503611395518,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,greedy,coverage_auc_8,30.80764581117243,2.771276160942933,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,coverage_at_1,61.008672808252626,1.04882360564862,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,coverage_at_2,86.40682392035211,1.0067885311756908,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",small_maps,stochastic,coverage_auc_8,84.94121885025154,0.5884132594500028,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,coverage_at_1,32.84601470437788,0.7450828573023716,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,coverage_at_2,49.53049496738683,1.3418337728623608,5
+ExperienceClassiqueMLP,"MLP, récompense groupée",big_maps,stochastic,coverage_auc_8,59.15568374043954,2.046113090909199,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,coverage_at_1,62.779084355703425,1.1002865769155588,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,coverage_at_2,86.80819586628961,0.5149290306849367,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,greedy,coverage_auc_8,83.93780387335781,0.6870434408643926,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,coverage_at_1,33.339981420586504,0.8621252631043042,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,coverage_at_2,45.449206441374756,1.4653102429960516,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,greedy,coverage_auc_8,48.15397914861451,2.254247255368059,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,coverage_at_1,62.69514668129739,0.708097396766811,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,coverage_at_2,88.031832611277,0.4535368168942804,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",small_maps,stochastic,coverage_auc_8,85.8273782360477,0.5041929657716638,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,coverage_at_1,35.830328057564444,0.7473627667324393,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,coverage_at_2,53.46516499881234,0.9120708472434107,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",big_maps,stochastic,coverage_auc_8,62.323678651609136,1.246912628035346,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,coverage_at_1,60.70104801335505,1.0937125785138064,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,coverage_at_2,82.64833052527337,0.8737756706604163,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,greedy,coverage_auc_8,80.51340161567762,0.9742256474518388,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,coverage_at_1,28.495491001755,1.2148527781243226,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,coverage_at_2,34.64965813677936,1.4894262882176676,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,greedy,coverage_auc_8,35.44418323415289,1.412956765618177,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,coverage_at_1,63.44397395707311,0.4937797115859838,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,coverage_at_2,88.50384405964897,0.4141658749236826,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",small_maps,stochastic,coverage_auc_8,86.88285125475358,0.2731794501096021,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,coverage_at_1,35.50269826093599,0.6643033856542581,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,coverage_at_2,54.065331118447446,1.2292159689092608,5
+ExperienceClassiqueMLPMixte,"MLP, récompense mixte",big_maps,stochastic,coverage_auc_8,66.05462110171672,1.7151596554611026,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,coverage_at_1,66.53068619647196,0.7909574613517362,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,coverage_at_2,91.24789539263361,0.41827802687419585,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,greedy,coverage_auc_8,86.82280813285168,0.4645134402419736,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,coverage_at_1,40.67445044432368,1.0972622527678277,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,coverage_at_2,60.34481685378012,1.9228923670683247,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,greedy,coverage_auc_8,62.51978700941894,2.2211054543097415,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,coverage_at_1,65.86382351744741,0.7075750616783639,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,coverage_at_2,91.76608840624492,0.4913499540377355,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",small_maps,stochastic,coverage_auc_8,88.17923495947369,0.1780605493210276,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,coverage_at_1,42.05141990560861,1.6452647381739363,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,coverage_at_2,64.89456649692286,2.709313113469911,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",big_maps,stochastic,coverage_auc_8,71.94297204315971,1.1464745654840263,5
+Baseline_random,Aléatoire,small_maps,baseline,coverage_at_1,20.630579134005874,nan,1
+Baseline_random,Aléatoire,small_maps,baseline,coverage_at_2,30.7745503580996,nan,1
+Baseline_random,Aléatoire,small_maps,baseline,coverage_auc_8,42.45087652435613,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,coverage_at_1,7.708714938988644,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,coverage_at_2,11.474089128896594,nan,1
+Baseline_random,Aléatoire,big_maps,baseline,coverage_auc_8,15.598177385742375,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,coverage_at_1,56.98477202582928,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,coverage_at_2,82.56966623167196,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,small_maps,baseline,coverage_auc_8,83.96365204018481,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,coverage_at_1,30.49673593381331,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,coverage_at_2,49.21382224630742,nan,1
+Baseline_random_forward,Aléatoire vers l'avant,big_maps,baseline,coverage_auc_8,63.28009637435335,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,coverage_at_1,41.48507530313164,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,coverage_at_2,64.18447976665837,nan,1
+Baseline_left_hand,Main gauche,small_maps,baseline,coverage_auc_8,74.34928403301687,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,coverage_at_1,25.242156963795427,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,coverage_at_2,43.680738242609166,nan,1
+Baseline_left_hand,Main gauche,big_maps,baseline,coverage_auc_8,58.18412873317081,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,coverage_at_1,38.49451082891652,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,coverage_at_2,60.35565001978761,nan,1
+Baseline_right_hand,Main droite,small_maps,baseline,coverage_auc_8,70.7580943648082,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,coverage_at_1,26.361751691660007,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,coverage_at_2,46.37984886987223,nan,1
+Baseline_right_hand,Main droite,big_maps,baseline,coverage_auc_8,59.4308859362428,nan,1
