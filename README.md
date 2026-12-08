@@ -164,6 +164,15 @@ python -m analyze policy_probe runs/<experiment>                # no episode, a 
 
 To add an analysis, subclass `src.analyses.base.Analysis` (`observer(run, mode, maps)` returns an `Observer` that sees every step, `write(out)` writes the results; with `needs_episodes = False`, `collect(run, evaluator)` is called once per run instead and no episode is played) and register it in `ANALYSES` in `src/analyses/__init__.py`.
 
+## Cross-experiment syntheses
+
+```bash
+python -m synthesize --list                        # experiments of runs/, their differing parameters, seeds, evaluated or not
+python -m synthesize doc/resultats/q1_id_reward    # regenerates figures/, tables/ and sources.md
+```
+
+A synthesis compares several evaluated experiments. It is described by `doc/resultats/<slug>/synthesis.yaml`: experiments (a list of names, or a `select` filter on their parameters), the factors that may differ between them (`vary`, checked), baselines, map sets, modes, figures (`bars`, `ablation`, `curves` of coverage against steps / T*, with display options such as `ylim`, `size`, `labels`, `colors`) and tables (`final_coverage`, `solved_rate`, `reached_90_rate`, `steps_to_90`, `coverage_at`, `coverage_auc`, or one metric per map family). Unknown keys are errors. `sources.md` lists the runs, parameters and files read. The format is detailed in `.claude/skills/synthesis/SKILL.md`.
+
 ## Watch an episode
 
 ```bash
@@ -195,6 +204,7 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest
 | `play.py` | Plays and animates one episode of a run or a baseline |
 | `src/evaluation/` | Evaluation: episodes (`evaluators.py`), step observers (`observers.py`), shared CLI options (`cli.py`), parallel jobs (`jobs.py`), outputs (`results.py`) |
 | `analyze.py`, `src/analyses/` | Finer analyses run on the evaluation episodes, one module per analysis |
+| `synthesize.py`, `src/synthesis/` | Cross-experiment syntheses described by a YAML: experiment catalog, strict data loading, metrics, figures, tables and provenance |
 | `src/evaluation/table/` | Statistics (`stats.py`), CSV rows (`rows.py`) and `summary.md` / `summary.csv` (`summary.py`) |
 | `src/evaluation/visual/` | Figure style (`style.py`), plots (`plots.py`) and videos (`animation.py`) |
 | `src/utils/` | Memory-aware process pool used by the evaluation (`process_pool.py`), run folder names (`run_name.py`) |
