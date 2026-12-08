@@ -7,17 +7,19 @@ from tensordict import TensorDict
 from torchrl.envs.utils import ExplorationType, set_exploration_type
 
 from src.analyses.actions import mean_count_rows
-from src.analyses.plots import plot_scene_panels, plot_situations
+from src.analyses.plots import draw_scene, plot_situations
 from src.analyses.base import Analysis
 from src.analyses.situations.constants import SITUATIONS, SITUATIONS_WITH_DRONES
 from src.analyses.situations.encoding import scene_matrices
 from src.evaluation.evaluators import Evaluator, PolicyEvaluator
 from src.evaluation.table.rows import write_csv
-from src.evaluation.visual import ERROR_KW
+from src.evaluation.visual import ERROR_KW, STYLE, save
 from src.simulation import perception
 from src.tunnel_env import ACTIONS, GROUP
 
 SCENES = {**SITUATIONS, **SITUATIONS_WITH_DRONES}
+SPECIALIZED = 0.01
+SCENES_PER_ROW = 3
 
 
 class PolicyBySituation(Analysis):
@@ -86,17 +88,33 @@ def specialization_rows(values: np.ndarray, names: list[str]) -> list[dict]:
 
 
 def plot_specialization(path: Path, rows: list[dict]) -> None:
-    """Par scène : écart entre drones d'un même run (moyenne ± écart-type sur les runs) et écart entre runs."""
-    def draw(ax: plt.Axes, i: int) -> None:
-        row = rows[i]
-        ax.barh(0, row["between_drones"], 0.7, xerr=row["between_drones_std"] or 0, color="#4C72B0",
-                error_kw=ERROR_KW, label="Between drones of a run")
-        if "between_seeds" in row:
-            ax.barh(1, row["between_seeds"], 0.7, color="#8C8C8C", label="Between runs, same drone")
-        ax.set_xlim(0, 1)
-        ax.set_ylim(1.6, -0.6)
-        ax.set_yticks([])
-        ax.grid(axis="y", visible=False)
-
-    plot_scene_panels(path, [row["scene"] for row in rows], [SCENES[row["scene"]] for row in rows], draw,
-                      xlabel="Total variation distance", row_height=1.0)
+    """Écart entre drones d'un même run (moyenne ± écart-type sur les runs) dans les scènes où il dépasse
+    SPECIALIZED, triées : a sans autre drone, b avec. Les scènes numérotées sont dessinées à droite."""
+    groups = [sorted((row for row in rows if row["scene"] in scenes and row["between_drones"] > SPECIALIZED),
+                     key=lambda row: -row["between_drones"]) for scenes in (SITUATIONS, SITUATIONS_WITH_DRONES)]
+    scene_rows = [max(2, -(-len(group) // SCENES_PER_ROW)) for group in groups]
+    with plt.rc_context(STYLE):
+        fig = plt.figure(figsize=(6.9, 0.95 * sum(scene_rows) + 0.4))
+        outer = fig.add_gridspec(2, 1, height_ratios=scene_rows, hspace=0.35)
+        for k, (letter, group) in enumerate(zip("ab", groups)):
+            inner = outer[k].subgridspec(scene_rows[k], SCENES_PER_ROW + 1,
+                                         width_ratios=[1.6 * SCENES_PER_ROW] + [1] * SCENES_PER_ROW, hspace=0.3)
+            ax = fig.add_subplot(inner[:, 0])
+            x = np.arange(len(group))
+            ax.bar(x, [row["between_drones"] for row in group], 0.6, color="#4C72B0", error_kw=ERROR_KW,
+                   yerr=[row["between_drones_std"] or 0 for row in group])
+            ax.set_xticks(x, [str(i + 1) for i in x])
+            ax.set_xlim(-0.6, max(len(group), 1) - 0.4)
+            ax.set_ylim(0, 1)
+            ax.grid(axis="x", visible=False)
+            ax.set_xlabel("Situation")
+            ax.set_ylabel("Total variation\nbetween drones")
+            ax.text(-0.16, 1.04, letter, transform=ax.transAxes, fontsize=11, fontweight="bold")
+            if not group:
+                ax.text(0.5, 0.5, "No difference between drones", transform=ax.transAxes, ha="center", fontsize=8)
+            for i, row in enumerate(group):
+                r, c = divmod(i, SCENES_PER_ROW)
+                scene_ax = fig.add_subplot(inner[r, c + 1])
+                draw_scene(scene_ax, SCENES[row["scene"]])
+                scene_ax.set_title(str(i + 1), fontsize=8)
+        save(fig, path)
