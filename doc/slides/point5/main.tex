@@ -43,38 +43,28 @@
 \section{Rappel du protocole}
 
 \begin{frame}{Q1 : sans mémoire ni communication, le RL bat-il l'aléatoire ?}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.55\textwidth}
-    \small
-    \textbf{Questions}
-    \begin{enumerate}\setlength{\itemsep}{0pt}
-      \item La couverture d'une politique RL est-elle supérieure à celle des baselines ?
-      \item Une politique RL peut-elle aller «~plus vite~» que les baselines ?
-      \item La récompense mixte est-elle plus efficace que la récompense groupée ?
-      \item Est-ce que le hot vector permet de rendre les agents singuliers ?
-      \item Les drones réagissent-ils à ceux que voient leurs rayons (cases libres et autres drones) ?
-    \end{enumerate}
-
-    \column{0.41\textwidth}
-    \small
-    \textbf{Hypothèse :} oui, mais de façon limitée
-
-    \vspace{0.6em}
-    {\footnotesize
-    \begin{tabular}{@{}lp{3.5cm}@{}}
+  \begingroup\centering
+    \footnotesize
+    \begin{tabular}{@{}ll@{}}
       \toprule
       Conditions & Variantes \\
       \midrule
-      Apprises & MLP, MLP + ID \\
-      & récompense groupée ou mixte \\
-      \midrule
+      Apprises & MLP, MLP + ID ; récompense groupée ou mixte \\
       Baselines & aléatoire, aléatoire vers l'avant, main gauche \\
       \bottomrule
-    \end{tabular}}
+    \end{tabular}\par\endgroup
 
-    \vspace{0.6em}
-    \textbf{Critère :} gain $>$ 5 points sur tout l'IC à 95~\%
-  \end{columns}
+  \vspace{0.5em}
+
+  \small
+  \textbf{Questions}
+  \begin{enumerate}\setlength{\itemsep}{0pt}
+    \item La couverture d'une politique RL est-elle supérieure à celle des baselines ?
+    \item Une politique RL peut-elle aller «~plus vite~» que les baselines ?
+    \item La récompense mixte est-elle plus efficace que la récompense groupée ?
+    \item Est-ce que le hot vector permet de rendre les agents singuliers ?
+    \item Les drones réagissent-ils à ceux que voient leurs rayons (cases libres et autres drones) ?
+  \end{enumerate}
 
   \vfill
   {\footnotesize\setlength{\parskip}{0.2em}%
@@ -102,7 +92,7 @@
   {\footnotesize Couverture finale sur \emph{val}. : moyenne $\pm$ écart-type sur 5 graines.}
 \end{frame}
 
-\begin{frame}{Ablation, grandes cartes}
+\begin{frame}{La récompense mixte est-elle plus efficace que la récompense groupée ?}
   \centering
   \includegraphics[height=0.64\textheight]{ablation_id_reward}
 
@@ -151,6 +141,117 @@
   \raggedright
   {\footnotesize\setlength{\parskip}{0.2em}%
     Sur \emph{val}, moyenne $\pm$ écart-type sur 5 graines, baselines sur un seul run.\par}
+\end{frame}
+
+\begin{frame}{Spécialisation : deux drones agissent-ils différemment ?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \small
+    \begin{itemize}\setlength{\itemsep}{0pt}
+      \item Situation = scènes fixes autour d'un drone : couloir, murs, etc.
+      \item Même observation pour les 4 drones, seul l'ID (hot vector) change
+      \item On lit les probabilités d'action $\pi_i(o_s)$ du drone $i$, sans jouer d'épisode
+      \item Sans ID, les drones sont identiques : spécialisation nulle par construction
+    \end{itemize}
+
+    \column{0.48\textwidth}
+    \small
+    \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+    \textbf{Variation totale entre deux drones}
+    \[
+      \mathrm{TV}(p, q) = \tfrac{1}{2} \sum_{a} |p(a) - q(a)| \in [0, 1]
+    \]
+
+    \textbf{Spécialisation dans la scène $s$} [1]
+    \[
+      \mathrm{Sp}(s) = \frac{1}{n(n-1)} \sum_{i \neq j} \mathrm{TV}\big(\pi_i(o_s),\, \pi_j(o_s)\big)
+    \]
+
+    {\footnotesize 0 : même comportement, 1 : actions disjointes}
+  \end{columns}
+
+  \vfill
+  {\footnotesize Moyenne $\pm$ écart-type sur les 5 graines, $n = 4$ drones.\par}
+  {\scriptsize [1] M. Bettini, A. Shankar, A. Prorok. \emph{System Neural Diversity: Measuring Behavioral Heterogeneity in Multi-Agent Learning}. arXiv:2305.02128, 2023.\par}
+\end{frame}
+
+\newcommand{\familydesc}[1]{\parbox[c]{0.38\textwidth}{\raggedright #1}}
+\newcommand{\familystrip}[1]{\includegraphics[height=0.95cm,width=0.56\textwidth,keepaspectratio]{situations_#1}}
+\newcommand{\dronestrip}[3]{\textbf{#1} #2\par\vspace{0.1em}\includegraphics[height=0.72cm,width=\linewidth,keepaspectratio]{situations_#3}\par\vspace{0.25em}}
+
+\begin{frame}{Sans autre drone : 21 scènes en 4 familles}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \familydesc{\textbf{Couloir} (9) : 1 à 3 cases libres devant et derrière} & \raisebox{-0.5\height}{\familystrip{corridor}} \\ \noalign{\vspace{0.9em}}
+    \familydesc{\textbf{Impasse} (3) : seul le chemin d'arrivée est ouvert, sur 1 à 3 cases} & \raisebox{-0.5\height}{\familystrip{dead_end}} \\ \noalign{\vspace{0.9em}}
+    \familydesc{\textbf{Virage} (6) : branche à gauche de 1 à 3 cases, arrivée de 2 ou 3 cases} & \raisebox{-0.5\height}{\familystrip{turn}} \\ \noalign{\vspace{0.9em}}
+    \familydesc{\textbf{Intersection} (3) : fourche, T et carrefour, branches de 3 cases} & \raisebox{-0.5\height}{\familystrip{junction}} \\
+  \end{tabular}
+
+  \vfill
+  {\footnotesize Le drone sondé (triangle) regarde vers le haut. L'analyse ajoute le symétrique gauche-droite de chaque scène asymétrique.\par}
+\end{frame}
+
+\begin{frame}{Avec un autre drone : 28 scènes en 8 familles}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \dronestrip{Couloir, drone collé devant}{(4)}{corridor_ahead_near}
+    \dronestrip{Couloir, drone devant}{(2) : à 2 ou 3 cases}{corridor_ahead_far}
+    \dronestrip{Couloir, drone derrière}{(3) : à 1, 2 ou 3 cases}{corridor_behind}
+    \dronestrip{Impasse, drone derrière}{(2) : à 1 ou 3 cases}{dead_end_behind}
+
+    \column{0.48\textwidth}
+    \dronestrip{Virage, drone dans le virage}{(7) : à 1 à 3 cases}{turn_in_arm}
+    \dronestrip{Virage, drone derrière}{(2) : à 1 ou 3 cases}{turn_behind}
+    \dronestrip{Intersection, drone dans une branche}{(5)}{junction_in_branch}
+    \dronestrip{Intersection, drone collé derrière}{(3)}{junction_behind}
+  \end{columns}
+
+  \vfill
+  {\footnotesize L'autre drone (cercle gris) n'est placé que devant, derrière ou à gauche : la droite vient des symétriques.\par}
+\end{frame}
+
+\begin{frame}{Est-ce que le hot vector permet de rendre les agents singuliers ?}
+  \centering
+  \includegraphics[width=0.76\textwidth]{specialization_solo_junction}
+
+  \raggedright
+  \small
+  \begin{itemize}\setlength{\itemsep}{0pt}
+    \item Sans ID, $\mathrm{Sp} = 0$ partout : les 4 drones reçoivent la même entrée
+    \item Seul, un drone ne se spécialise qu'aux intersections
+    \item Aux intersections, la récompense mixte spécialise plus
+    \item En groupée, la fourche à droite n'est presque pas spécialisée : politique asymétrique
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aux intersections, la récompense mixte rend la politique plus catégorique}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{probe_junction_grouped_seed0}
+
+    \footnotesize Récompense groupée
+    \column{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{probe_junction_mixed_seed0}
+
+    \footnotesize Récompense mixte
+  \end{columns}
+
+  \small
+  \begin{itemize}\setlength{\itemsep}{0pt}
+    \item Mixte : une seule action par drone 
+    \item Groupée : hésitation entre tout droit et tourner
+  \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Avec un autre drone, la récompense mixte ne spécialise pas toujours plus}
+  \centering
+  \includegraphics[height=0.72\textheight]{specialization_drones_turn_in_arm}\hfill
+  \includegraphics[height=0.72\textheight]{specialization_drones_junction_in_branch}
 \end{frame}
 
 \section{Ensuite ?}
