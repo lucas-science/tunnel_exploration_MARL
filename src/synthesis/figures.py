@@ -9,7 +9,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 from src.analyses.plots import plot_scene_hbars
-from src.analyses.situations.families import ALL_FAMILIES, FAMILY_LABELS, PROBE_SCENES
+from src.analyses.situations.families import ALL_FAMILIES, FAMILY_LABELS, PROBE_SCENES, group_of
 from src.evaluation.visual import ERROR_KW, MODE_COLORS, MODE_LABELS, STYLE, save
 from src.synthesis import data
 from src.synthesis.metrics import Score, metric_label, normalised_curves, parse_metric, score, tau_grid
@@ -206,7 +206,7 @@ def curves(spec: Spec, figure: dict, out: Path) -> list[Path]:
 
 
 def specialization_families(spec: Spec, figure: dict, out: Path) -> list[Path]:
-    """Sp par famille de scènes, une barre par expérience : <name>_solo et <name>_drones."""
+    """Sp par famille de scènes, une barre par expérience : solo/<name> et drones/<name>."""
     names = figure.get("order", [e.name for e in spec.experiments])
     tables = {n: data.specialization_families(n) for n in names}
     width = figure.get("width", 0.8) / len(names)
@@ -229,7 +229,8 @@ def specialization_families(spec: Spec, figure: dict, out: Path) -> list[Path]:
             ax.set_xlim(-0.6, len(families) - 0.4)
             ax.grid(axis="x", visible=False)
             ax.set_ylabel(figure.get("ylabel", "Total variation\nbetween drones"))
-            path = out / f"{figure['name']}_{group}"
+            (out / group).mkdir(exist_ok=True)
+            path = out / group / figure["name"]
             handles, _ = ax.get_legend_handles_labels()
             finish(fig, ax, {**figure, "ylim": figure.get("ylim") or (0, 1)}, None, handles, path)
             paths.append(path)
@@ -237,7 +238,7 @@ def specialization_families(spec: Spec, figure: dict, out: Path) -> list[Path]:
 
 
 def specialization(spec: Spec, figure: dict, out: Path) -> list[Path]:
-    """Une image <name>_<famille> par famille de scènes, une barre horizontale par expérience et par scène."""
+    """Une image <solo|drones>/<name>_<famille> par famille de scènes, une barre horizontale par expérience et par scène."""
     if figure.get("by", "scene") == "family":
         return specialization_families(spec, figure, out)
     names = figure.get("order", [e.name for e in spec.experiments])
@@ -250,7 +251,8 @@ def specialization(spec: Spec, figure: dict, out: Path) -> list[Path]:
         series = [{"label": label(spec, figure, n), "color": figure.get("colors", {}).get(n, PALETTE[i % len(PALETTE)]),
                    "mean": np.array([values[n][s]["between_drones"] for s in scenes]),
                    "std": np.array([values[n][s]["between_drones_std"] for s in scenes])} for i, n in enumerate(names)]
-        path = out / f"{figure['name']}_{family}"
+        (out / group_of(family)).mkdir(exist_ok=True)
+        path = out / group_of(family) / f"{figure['name']}_{family}"
         plot_scene_hbars(path, {s: PROBE_SCENES[s] for s in scenes}, series,
                          figure.get("xlabel", "Total variation between drones"),
                          FAMILY_LABELS.get(family, family).replace("\n", " "))

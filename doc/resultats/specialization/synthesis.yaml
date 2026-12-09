@@ -20,7 +20,7 @@ figures:
     kind: specialization
     order: [ExperienceMLPHotVector, ExperienceMLPHotVectorMixte]
 
-  - name: specialization_families
+  - name: specialization_by_type
     kind: specialization
     by: family
     order: [ExperienceMLPHotVector, ExperienceMLPHotVectorMixte]

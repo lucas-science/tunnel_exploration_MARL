@@ -8,15 +8,15 @@ Scènes : celles de *src/analyses/situations/constants.py* (rangées par type, s
 
 Par type, sans puis avec un autre drone :
 
-![Spécialisation par type, sans autre drone](figures/specialization_families_solo.png)
+![Spécialisation par type, sans autre drone](figures/solo/specialization_by_type.png)
 
-![Spécialisation par type, avec un autre drone](figures/specialization_families_drones.png)
+![Spécialisation par type, avec un autre drone](figures/drones/specialization_by_type.png)
 
-Une image par type détaille chaque scène : *figures/specialization_\<type\>.png* (par exemple *specialization_junction.png*, *specialization_turn_in_arm.png*). Les probabilités d'action par drone, pour la première seed, sont dans *runs/\<expérience\>/analyses/policy_probe/action_by_situation/solo/* et *drones/*, une image par type.
+Une image par type détaille chaque scène : *figures/solo/specialization_\<type\>.png* et *figures/drones/specialization_\<type\>.png*. Les probabilités d'action par drone, pour la première seed, sont dans *runs/\<expérience\>/analyses/policy_probe/action_by_situation/solo/* et *drones/*, une image par type.
 
-![Intersections sans autre drone](figures/specialization_junction.png)
+![Intersections sans autre drone](figures/solo/specialization_junction.png)
 
-![Virages, l'autre drone dans le virage](figures/specialization_turn_in_arm.png)
+![Virages, l'autre drone dans le virage](figures/drones/specialization_turn_in_arm.png)
 
 Les contrôles sans ID (Sp nulle partout) ne sont que dans la table.
 

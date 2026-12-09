@@ -144,8 +144,10 @@ tables: [{name: t, kind: specialization}]
 """))
     monkeypatch.setattr(figures, "plot_scene_hbars", lambda *a, **k: None)
     monkeypatch.setattr(figures, "save", lambda fig, path: None)
-    assert [p.name for p in figures.draw(s, s.figures[0], tmp_path)] == [f"f_{family}" for family in ALL_FAMILIES]
-    assert [p.name for p in figures.draw(s, s.figures[1], tmp_path)] == ["g_solo", "g_drones"]
+    from src.analyses.situations.families import group_of
+    assert [p.relative_to(tmp_path).as_posix() for p in figures.draw(s, s.figures[0], tmp_path)] == [
+        f"{group_of(family)}/f_{family}" for family in ALL_FAMILIES]
+    assert [p.relative_to(tmp_path).as_posix() for p in figures.draw(s, s.figures[1], tmp_path)] == ["solo/g", "drones/g"]
     with pytest.raises(DataError, match="python -m analyze policy_probe runs/ExpB"):
         write_table(s, s.tables[0], tmp_path)
     data.specialization.cache_clear()

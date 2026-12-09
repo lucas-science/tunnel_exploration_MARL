@@ -1,6 +1,6 @@
 # Sources
 
-Généré par `python -m synthesize doc/resultats/specialization` le 2026-12-09 13:11, commit adefedd (src/ modifié, non commité). Ne pas éditer à la main.
+Généré par `python -m synthesize doc/resultats/specialization` le 2026-12-09 13:23, commit 18cfeda (src/ modifié, non commité). Ne pas éditer à la main.
 
 Question : L'identifiant fait-il agir les drones différemment dans une même situation, et la récompense mixte change-t-elle cette spécialisation ?
 
@@ -30,19 +30,19 @@ Paramètres communs aux expériences RL : diagonal_view = False, communication =
 
 ## Sorties
 
-- figures/specialization_corridor.png
-- figures/specialization_dead_end.png
-- figures/specialization_turn.png
-- figures/specialization_junction.png
-- figures/specialization_corridor_ahead_near.png
-- figures/specialization_corridor_ahead_far.png
-- figures/specialization_corridor_behind.png
-- figures/specialization_turn_in_arm.png
-- figures/specialization_turn_behind.png
-- figures/specialization_dead_end_behind.png
-- figures/specialization_junction_in_branch.png
-- figures/specialization_junction_behind.png
-- figures/specialization_families_solo.png
-- figures/specialization_families_drones.png
+- figures/solo/specialization_corridor.png
+- figures/solo/specialization_dead_end.png
+- figures/solo/specialization_turn.png
+- figures/solo/specialization_junction.png
+- figures/drones/specialization_corridor_ahead_near.png
+- figures/drones/specialization_corridor_ahead_far.png
+- figures/drones/specialization_corridor_behind.png
+- figures/drones/specialization_turn_in_arm.png
+- figures/drones/specialization_turn_behind.png
+- figures/drones/specialization_dead_end_behind.png
+- figures/drones/specialization_junction_in_branch.png
+- figures/drones/specialization_junction_behind.png
+- figures/solo/specialization_by_type.png
+- figures/drones/specialization_by_type.png
 - tables/specialization_summary.md
 - tables/specialization_summary.csv
