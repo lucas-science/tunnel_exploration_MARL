@@ -8,13 +8,16 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
+from src.analyses.plots import plot_scene_hbars
+from src.analyses.situations.families import ALL_FAMILIES, FAMILY_LABELS, PROBE_SCENES
 from src.evaluation.visual import ERROR_KW, MODE_COLORS, MODE_LABELS, STYLE, save
+from src.synthesis import data
 from src.synthesis.metrics import Score, metric_label, normalised_curves, parse_metric, score, tau_grid
 from src.synthesis.spec import Spec, SpecError
 
 PALETTE = ["#DD8452", "#4C72B0", "#55A868", "#C44E52", "#8172B3", "#937860", "#DA8BC3", "#8C8C8C"]
 SHORT = {"small_maps": "small", "big_maps": "big"}
-LEGEND_TOP = {"bars": 0.9, "ablation": 0.84, "curves": 0.88}
+LEGEND_TOP = {"bars": 0.9, "ablation": 0.84, "curves": 0.88, "specialization": 0.88}
 
 
 def per_maps(value, maps: str):
@@ -202,6 +205,59 @@ def curves(spec: Spec, figure: dict, out: Path) -> list[Path]:
     return [path]
 
 
+def specialization_families(spec: Spec, figure: dict, out: Path) -> list[Path]:
+    """Sp par famille de scènes, une barre par expérience : <name>_solo et <name>_drones."""
+    names = figure.get("order", [e.name for e in spec.experiments])
+    tables = {n: data.specialization_families(n) for n in names}
+    width = figure.get("width", 0.8) / len(names)
+    paths = []
+    for group in ("solo", "drones"):
+        families = list(dict.fromkeys(f for t in tables.values() for f, row in t.items() if row["group"] == group))
+        if not families:
+            continue
+        with plt.rc_context(STYLE):
+            fig, ax = plt.subplots(figsize=figure.get("size", (max(3.4, 1.2 + 1.1 * len(families)), 2.6)))
+            for i, name in enumerate(names):
+                rows = [tables[name].get(f, {"between_drones": np.nan, "between_drones_std": np.nan}) for f in families]
+                x = np.arange(len(families)) + (i - (len(names) - 1) / 2) * width
+                ax.bar(x, [r["between_drones"] for r in rows], width * 0.92, lw=0, error_kw=ERROR_KW,
+                       color=figure.get("colors", {}).get(name, PALETTE[i % len(PALETTE)]),
+                       yerr=[0 if np.isnan(r["between_drones_std"]) else r["between_drones_std"] for r in rows],
+                       label=label(spec, figure, name))
+            n_scenes = {f: int(next(t[f]["n_scenes"] for t in tables.values() if f in t)) for f in families}
+            ax.set_xticks(range(len(families)), [f"{FAMILY_LABELS.get(f, f)}\n({n_scenes[f]} scenes)" for f in families])
+            ax.set_xlim(-0.6, len(families) - 0.4)
+            ax.grid(axis="x", visible=False)
+            ax.set_ylabel(figure.get("ylabel", "Total variation\nbetween drones"))
+            path = out / f"{figure['name']}_{group}"
+            handles, _ = ax.get_legend_handles_labels()
+            finish(fig, ax, {**figure, "ylim": figure.get("ylim") or (0, 1)}, None, handles, path)
+            paths.append(path)
+    return paths
+
+
+def specialization(spec: Spec, figure: dict, out: Path) -> list[Path]:
+    """Une image <name>_<famille> par famille de scènes, une barre horizontale par expérience et par scène."""
+    if figure.get("by", "scene") == "family":
+        return specialization_families(spec, figure, out)
+    names = figure.get("order", [e.name for e in spec.experiments])
+    values = {n: data.specialization(n) for n in names}
+    paths = []
+    for family, scenes in ALL_FAMILIES.items():
+        scenes = [s for s in scenes if all(s in v for v in values.values())]
+        if not scenes:
+            continue
+        series = [{"label": label(spec, figure, n), "color": figure.get("colors", {}).get(n, PALETTE[i % len(PALETTE)]),
+                   "mean": np.array([values[n][s]["between_drones"] for s in scenes]),
+                   "std": np.array([values[n][s]["between_drones_std"] for s in scenes])} for i, n in enumerate(names)]
+        path = out / f"{figure['name']}_{family}"
+        plot_scene_hbars(path, {s: PROBE_SCENES[s] for s in scenes}, series,
+                         figure.get("xlabel", "Total variation between drones"),
+                         FAMILY_LABELS.get(family, family).replace("\n", " "))
+        paths.append(path)
+    return paths
+
+
 def custom(spec: Spec, figure: dict, out: Path) -> list[Path]:
     script = spec.folder / "custom.py"
     if not script.exists():
@@ -215,7 +271,7 @@ def custom(spec: Spec, figure: dict, out: Path) -> list[Path]:
     return list(function(spec, figure, out))
 
 
-KINDS = {"bars": bars, "ablation": ablation, "curves": curves, "custom": custom}
+KINDS = {"bars": bars, "ablation": ablation, "curves": curves, "specialization": specialization, "custom": custom}
 
 
 def draw(spec: Spec, figure: dict, out: Path) -> list[Path]:

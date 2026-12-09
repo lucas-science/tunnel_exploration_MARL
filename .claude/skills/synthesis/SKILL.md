@@ -10,7 +10,7 @@ Une synthèse relie plusieurs expériences de `runs/`. Elle est décrite par un 
 ## Workflow (dans l'ordre)
 
 1. **Inventaire** : `.venv/bin/python -m synthesize --list` liste les expériences réelles, leurs paramètres qui diffèrent, le nombre de seeds et si elles sont évaluées. Ne jamais supposer qu'une expérience existe ou a tel paramètre.
-2. **Spécification** : traduire la demande en `synthesis.yaml`. On complète une synthèse existante si elle répond à la même question, sinon on crée `doc/resultats/<qN>_<sujet>/`. Si un choix est ambigu (quelles expériences, quels modes, quelles cartes), montrer le YAML à l'utilisateur avant de générer.
+2. **Spécification** : traduire la demande en `synthesis.yaml`. On complète une synthèse existante si elle répond à la même question, sinon on crée `doc/resultats/<sujet>/`. Si un choix est ambigu (quelles expériences, quels modes, quelles cartes), montrer le YAML à l'utilisateur avant de générer.
 3. **Données manquantes** : si une expérience n'est pas entraînée ou pas évaluée, s'arrêter et donner la commande `train` / `evaluate` exacte. Ne pas la lancer : c'est l'utilisateur qui lance les runs longs, l'un après l'autre.
 4. **Génération** : `.venv/bin/python -m synthesize doc/resultats/<slug>`. Une erreur (`ylmi` inconnu, `vary` violé, CSV absent) se corrige dans le YAML ou en évaluant, jamais en la contournant.
 5. **Texte** : `resultats.md` n'utilise que des chiffres présents dans `tables/` ou `sources.md`. Ne jamais recopier un chiffre de mémoire ni d'une ancienne conversation.
@@ -53,13 +53,15 @@ tables:
 - `bars` : `metric`, `order`, `baselines` (`true`, `false` ou une liste), `reference`, `width`.
 - `ablation` : `metric`, `groups` et `shade` (paramètres d'expérience), `group_labels`, `shade_labels`, `reference`, `width`.
 - `curves` : `tau_max`, `marker_at`, `panel_titles` (titre par jeu de cartes, à la place des lettres), `series` (`experiment`, `mode`, `label`, `color`, `linestyle`).
+- `specialization` : écart entre drones d'une même seed (variation totale, `runs/<exp>/analyses/policy_probe/specialization.csv`, produit par `python -m analyze policy_probe runs/<exp>`). Barre : moyenne sur les seeds de la TV moyenne entre drones d'une seed, ± écart-type sur les seeds. Par défaut (`by: scene`) une image `<name>_<type>` par type de scène (`SITUATION_TYPES` / `DRONE_SITUATION_TYPES` de `src/analyses/situations/constants.py`, symétriques gauche-droite compris), barres horizontales, une par expérience et par scène, scène dessinée à gauche. `by: family` : une barre par type, Sp moyennée sur les scènes du type pour chaque seed puis sur les seeds, images `<name>_solo` et `<name>_drones`. Options `order`, `width`, `by`.
+- Table `{name, kind: specialization, threshold}` : par expérience, Sp moyenne et max, nombre de scènes au-dessus du seuil, sans puis avec autre drone, puis Sp par type de scène, sans puis avec autre drone.
 - Une clé inconnue est une erreur qui liste les clés possibles.
 
 ## Nommage
 
 | Élément | Règle |
 | --- | --- |
-| Dossier | `doc/resultats/<qN>_<sujet>/` en snake_case, par ex. `q1_id_reward`, `q1_reward_alpha` |
+| Dossier | `doc/resultats/<sujet>/` en snake_case, sans préfixe de question, par ex. `id_reward`, `reward_alpha`, `specialization` |
 | Figure | `name` du YAML. Suffixe `_small` / `_big` ajouté si la figure couvre plusieurs jeux de cartes |
 | Table | `tables/<name>.md` (lecture) et `.csv` (format long : experiment, maps, mode, metric, mean, std, n_runs) |
 | Expérience | `--experiment Experience<Archi><Options>`, une seule variation par nom (`ExperienceMLPHotVectorMixteAlpha03`) |

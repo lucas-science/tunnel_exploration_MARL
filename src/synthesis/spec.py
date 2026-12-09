@@ -15,10 +15,11 @@ KIND_KEYS = {
     "bars": {"metric", "order", "reference", "width", "baselines"},
     "ablation": {"metric", "groups", "shade", "group_labels", "shade_labels", "reference", "width"},
     "curves": {"tau_max", "marker_at", "series", "panel_titles"},
+    "specialization": {"order", "width", "by"},
 }
 LEGEND_KEYS = {"show", "ncol", "top"}
 SERIES_KEYS = {"experiment", "mode", "label", "color", "linestyle"}
-TABLE_KEYS = {"name", "metrics", "maps", "modes", "by"}
+TABLE_KEYS = {"name", "metrics", "maps", "modes", "by", "kind", "threshold"}
 MAP_SETS = ("small_maps", "big_maps")
 MODES = ("greedy", "stochastic")
 
@@ -125,6 +126,8 @@ def check_figure(figure: dict, index: int) -> None:
         if "metric" not in figure:
             raise SpecError(f"{where} : metric est obligatoire pour {kind}")
         parse_metric(figure["metric"])
+    if kind == "specialization" and figure.get("by", "scene") not in ("scene", "family"):
+        raise SpecError(f"{where}.by : scene ou family")
     if kind == "ablation" and not {"groups", "shade"} <= set(figure):
         raise SpecError(f"{where} : une ablation donne groups et shade (paramètres des expériences)")
 
@@ -174,6 +177,12 @@ def load_spec(folder: Path) -> Spec:
     tables = raw.get("tables", [])
     for i, table in enumerate(tables):
         check_keys(f"tables[{i}]", table, TABLE_KEYS)
+        if table.get("kind", "metrics") not in ("metrics", "specialization"):
+            raise SpecError(f"tables[{i}].kind : metrics ou specialization")
+        if table.get("kind") == "specialization":
+            if "name" not in table:
+                raise SpecError(f"tables[{i}] : name est obligatoire")
+            continue
         if "name" not in table or "metrics" not in table:
             raise SpecError(f"tables[{i}] : name et metrics sont obligatoires")
         for metric in table["metrics"]:

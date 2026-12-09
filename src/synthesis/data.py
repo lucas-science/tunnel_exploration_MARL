@@ -57,3 +57,35 @@ def map_sets(experiment: str) -> list[str]:
 
 def families(experiment: str, maps: str) -> list[str]:
     return sorted({group for m, _, group in summary(experiment) if m == maps and group != "all"})
+
+
+def analysis_file(experiment: str, analysis: str, name: str) -> Path:
+    path = RUNS_DIR / experiment / "analyses" / analysis / name
+    if not path.exists():
+        raise DataError(f"{path.relative_to(RUNS_DIR.parent)} manque : lance python -m analyze {analysis} runs/{experiment}")
+    READ[path] = path.stat().st_mtime
+    return path
+
+
+def numbers(row: dict) -> dict:
+    out = {}
+    for k, v in row.items():
+        try:
+            out[k] = float(v) if v not in ("", "nan") else np.nan
+        except ValueError:
+            out[k] = v
+    return out
+
+
+@cache
+def specialization(experiment: str) -> dict[str, dict]:
+    """scène -> between_drones, between_drones_std, between_seeds, family (policy_probe)."""
+    with open(analysis_file(experiment, "policy_probe", "specialization.csv")) as f:
+        return {row.pop("scene"): numbers(row) for row in csv.DictReader(f)}
+
+
+@cache
+def specialization_families(experiment: str) -> dict[str, dict]:
+    """famille -> n_scenes, between_drones, between_drones_std (moyenne sur les scènes par run, puis sur les runs)."""
+    with open(analysis_file(experiment, "policy_probe", "specialization_by_family.csv")) as f:
+        return {row.pop("family"): numbers(row) for row in csv.DictReader(f)}

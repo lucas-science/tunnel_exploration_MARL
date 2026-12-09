@@ -122,3 +122,44 @@ figures:
     figures.draw(s, s.figures[0], tmp_path)
     assert seen["ylim"] == (40, 90)
     assert seen["path"].name == "f"
+
+
+def test_specialization_draws_one_image_per_family_and_points_to_analyze(fake_runs, tmp_path, monkeypatch):
+    from src.analyses.situations.families import ALL_FAMILIES, PROBE_SCENES
+    from src.synthesis.report import write_table
+    folder = fake_runs / "ExpA" / "analyses" / "policy_probe"
+    folder.mkdir(parents=True)
+    lines = ["scene,family,between_drones,between_drones_std"]
+    lines += [f"{s},x,{0.6 if s == 'crossroads' else 0.001},0.01" for s in PROBE_SCENES]
+    (folder / "specialization.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (folder / "specialization_by_family.csv").write_text(
+        "family,group,n_scenes,between_drones,between_drones_std\ncorridor,solo,9,0.0,0.0\n"
+        "corridor_ahead_near,drones,4,0.05,0.01\n", encoding="utf-8")
+    data.specialization.cache_clear()
+    data.specialization_families.cache_clear()
+    s = load_spec(write_spec(tmp_path / "s", """
+experiments: [ExpA, ExpB]
+figures: [{name: f, kind: specialization, order: [ExpA]}, {name: g, kind: specialization, by: family, order: [ExpA]}]
+tables: [{name: t, kind: specialization}]
+"""))
+    monkeypatch.setattr(figures, "plot_scene_hbars", lambda *a, **k: None)
+    monkeypatch.setattr(figures, "save", lambda fig, path: None)
+    assert [p.name for p in figures.draw(s, s.figures[0], tmp_path)] == [f"f_{family}" for family in ALL_FAMILIES]
+    assert [p.name for p in figures.draw(s, s.figures[1], tmp_path)] == ["g_solo", "g_drones"]
+    with pytest.raises(DataError, match="python -m analyze policy_probe runs/ExpB"):
+        write_table(s, s.tables[0], tmp_path)
+    data.specialization.cache_clear()
+    data.specialization_families.cache_clear()
+
+
+def test_mirrors_swap_left_and_right_and_skip_symmetric_scenes():
+    from src.analyses.situations.constants import SITUATIONS
+    from src.analyses.situations.families import SOLO_SCENES, mirror
+    assert SOLO_SCENES["turn_right"] == mirror(SITUATIONS["turn_left"])
+    assert "crossroads_mirror" not in SOLO_SCENES and "corridor_mirror" not in SOLO_SCENES
+
+
+def test_every_scene_has_a_family():
+    from src.analyses.situations.constants import SITUATIONS, SITUATIONS_WITH_DRONES
+    from src.analyses.situations.families import OTHER, family_of
+    assert all(family_of(name) != OTHER for name in [*SITUATIONS, *SITUATIONS_WITH_DRONES])
