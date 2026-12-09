@@ -1,25 +1,23 @@
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from tensordict import TensorDict
 from torchrl.envs.utils import ExplorationType, set_exploration_type
 
 from src.analyses.actions import mean_count_rows
-from src.analyses.plots import draw_scene, plot_situations
+from src.analyses.plots import plot_scene_hbars, plot_situations
 from src.analyses.base import Analysis
-from src.analyses.situations.constants import SITUATIONS, SITUATIONS_WITH_DRONES
+from src.analyses.situations.families import (DRONE_TYPES, FAMILY_LABELS, PROBE_SCENES, SOLO_TYPES, families, family_of,
+                                              group_of)
 from src.analyses.situations.encoding import scene_matrices
 from src.evaluation.evaluators import Evaluator, PolicyEvaluator
 from src.evaluation.table.rows import write_csv
-from src.evaluation.visual import ERROR_KW, STYLE, save
 from src.simulation import perception
 from src.tunnel_env import ACTIONS, GROUP
 
-SCENES = {**SITUATIONS, **SITUATIONS_WITH_DRONES}
-SPECIALIZED = 0.01
-SCENES_PER_ROW = 3
+SCENES = PROBE_SCENES
+SPECIALIZATION_COLOR = "#4C72B0"
 
 
 class PolicyBySituation(Analysis):
@@ -59,13 +57,22 @@ class PolicyBySituation(Analysis):
                   [{"scene": name, **row} for s, name in enumerate(names) for row in mean_count_rows(values[:, s])])
         specialization = specialization_rows(values, names)
         write_csv(out / "specialization.csv", specialization)
-        plot_specialization(out / "specialization", specialization)
-        for run, probs in self.probs.items():
-            (out / run).mkdir(exist_ok=True)
-            for suffix, scenes in (("", SITUATIONS), ("_drones", SITUATIONS_WITH_DRONES)):
-                plot_situations(out / run / f"policy_probe{suffix}", [probs[None, names.index(name)] for name in scenes],
-                                list(scenes), list(scenes.values()))
-
+        write_csv(out / "specialization_by_family.csv", family_rows(values, names))
+        by_scene = {row["scene"]: row for row in specialization}
+        run = sorted(self.probs)[0]
+        probs = self.probs[run]
+        for group, types in (("solo", SOLO_TYPES), ("drones", DRONE_TYPES)):
+            for folder in ("specialization_by_situation", "action_by_situation"):
+                (out / folder / group).mkdir(parents=True, exist_ok=True)
+            for family, scenes in types.items():
+                rows = [by_scene[name] for name in scenes]
+                plot_scene_hbars(out / "specialization_by_situation" / group / family, scenes, [{
+                    "label": f"Mean ± std over {len(values)} runs", "color": SPECIALIZATION_COLOR,
+                    "mean": np.array([r["between_drones"] for r in rows]),
+                    "std": np.array([r["between_drones_std"] or 0 for r in rows])}],
+                    "Total variation between drones", FAMILY_LABELS.get(family, family).replace("\n", " "))
+                plot_situations(out / "action_by_situation" / group / family,
+                                [probs[None, names.index(name)] for name in scenes], list(scenes), list(scenes.values()))
 
 def mean_pairwise_distance(probs: np.ndarray) -> np.ndarray:
     """Distance en variation totale moyenne entre les distributions de l'axe -2, pour chaque élément des axes de tête."""
@@ -79,7 +86,7 @@ def specialization_rows(values: np.ndarray, names: list[str]) -> list[dict]:
     between_drones = mean_pairwise_distance(values)
     rows = []
     for s, name in enumerate(names):
-        row = {"scene": name, "between_drones": between_drones[:, s].mean(),
+        row = {"scene": name, "family": family_of(name), "between_drones": between_drones[:, s].mean(),
                "between_drones_std": between_drones[:, s].std(ddof=1) if len(values) > 1 else ""}
         if len(values) > 1:
             row["between_seeds"] = mean_pairwise_distance(values[:, s].transpose(1, 0, 2)).mean()
@@ -87,34 +94,13 @@ def specialization_rows(values: np.ndarray, names: list[str]) -> list[dict]:
     return rows
 
 
-def plot_specialization(path: Path, rows: list[dict]) -> None:
-    """Écart entre drones d'un même run (moyenne ± écart-type sur les runs) dans les scènes où il dépasse
-    SPECIALIZED, triées : a sans autre drone, b avec. Les scènes numérotées sont dessinées à droite."""
-    groups = [sorted((row for row in rows if row["scene"] in scenes and row["between_drones"] > SPECIALIZED),
-                     key=lambda row: -row["between_drones"]) for scenes in (SITUATIONS, SITUATIONS_WITH_DRONES)]
-    scene_rows = [max(2, -(-len(group) // SCENES_PER_ROW)) for group in groups]
-    with plt.rc_context(STYLE):
-        fig = plt.figure(figsize=(6.9, 0.95 * sum(scene_rows) + 0.4))
-        outer = fig.add_gridspec(2, 1, height_ratios=scene_rows, hspace=0.35)
-        for k, (letter, group) in enumerate(zip("ab", groups)):
-            inner = outer[k].subgridspec(scene_rows[k], SCENES_PER_ROW + 1,
-                                         width_ratios=[1.6 * SCENES_PER_ROW] + [1] * SCENES_PER_ROW, hspace=0.3)
-            ax = fig.add_subplot(inner[:, 0])
-            x = np.arange(len(group))
-            ax.bar(x, [row["between_drones"] for row in group], 0.6, color="#4C72B0", error_kw=ERROR_KW,
-                   yerr=[row["between_drones_std"] or 0 for row in group])
-            ax.set_xticks(x, [str(i + 1) for i in x])
-            ax.set_xlim(-0.6, max(len(group), 1) - 0.4)
-            ax.set_ylim(0, 1)
-            ax.grid(axis="x", visible=False)
-            ax.set_xlabel("Situation")
-            ax.set_ylabel("Total variation\nbetween drones")
-            ax.text(-0.16, 1.04, letter, transform=ax.transAxes, fontsize=11, fontweight="bold")
-            if not group:
-                ax.text(0.5, 0.5, "No difference between drones", transform=ax.transAxes, ha="center", fontsize=8)
-            for i, row in enumerate(group):
-                r, c = divmod(i, SCENES_PER_ROW)
-                scene_ax = fig.add_subplot(inner[r, c + 1])
-                draw_scene(scene_ax, SCENES[row["scene"]])
-                scene_ax.set_title(str(i + 1), fontsize=8)
-        save(fig, path)
+def family_rows(values: np.ndarray, names: list[str]) -> list[dict]:
+    """Par famille de scènes : Sp moyennée sur les scènes de la famille pour chaque run, puis sur les runs."""
+    between_drones = mean_pairwise_distance(values)
+    rows = []
+    for family, scenes in families(names).items():
+        per_run = between_drones[:, [names.index(s) for s in scenes]].mean(1)
+        rows.append({"family": family, "group": group_of(family), "n_scenes": len(scenes), "between_drones": per_run.mean(),
+                     "between_drones_std": per_run.std(ddof=1) if len(per_run) > 1 else ""})
+    return rows
+

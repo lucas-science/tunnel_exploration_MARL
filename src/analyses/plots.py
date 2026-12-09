@@ -80,3 +80,35 @@ def draw_bars(ax: plt.Axes, values: np.ndarray) -> None:
 
 def plot_situations(path: Path, probs: list[np.ndarray], names: list[str], scenes: list[tuple[str, ...]]) -> None:
     plot_scene_panels(path, names, scenes, lambda ax, i: draw_bars(ax, probs[i]), ylabel="Probability")
+
+
+def plot_scene_hbars(path: Path, scenes: dict[str, tuple[str, ...]], series: list[dict], xlabel: str,
+                     title: str = "") -> None:
+    """Une ligne par scène, son dessin à gauche, une barre horizontale par série
+    ({label, color, mean, std} avec mean et std d'une valeur par scène)."""
+    names = list(scenes)
+    n, k = len(names), len(series)
+    height = 0.8 / k
+    with plt.rc_context(STYLE):
+        fig = plt.figure(figsize=(6.9, 0.45 * n + 0.9))
+        grid = fig.add_gridspec(n, 3, width_ratios=[0.5, 0.055 * max(map(len, names)), 4.2], hspace=0, wspace=0.02)
+        ax = fig.add_subplot(grid[:, 2])
+        y = np.arange(n)
+        for j, s in enumerate(series):
+            std = s.get("std")
+            ax.barh(y + (j - (k - 1) / 2) * height, s["mean"], height * 0.92, color=s["color"], lw=0, label=s["label"],
+                    xerr=None if std is None else np.nan_to_num(std), error_kw=ERROR_KW)
+        ax.set_yticks(y, names, fontsize=6)
+        ax.set_ylim(n - 0.5, -0.5)
+        ax.set_xlim(0, 1)
+        ax.grid(axis="y", visible=False)
+        ax.set_xlabel(xlabel)
+        for i, name in enumerate(names):
+            draw_scene(fig.add_subplot(grid[i, 0]), scenes[name])
+        top = 1 - 0.55 / (0.45 * n + 0.9)
+        if title:
+            fig.suptitle(title, fontsize=9, y=0.995)
+        fig.legend(*ax.get_legend_handles_labels(), loc="upper center", ncol=k, handlelength=1.0,
+                   bbox_to_anchor=(0.5, top + 0.4 / (0.45 * n + 0.9)))
+        fig.subplots_adjust(left=0.01, right=0.98, bottom=0.6 / (0.45 * n + 0.9), top=top)
+        save(fig, path)
