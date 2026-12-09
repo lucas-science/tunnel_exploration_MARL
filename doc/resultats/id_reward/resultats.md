@@ -1,6 +1,6 @@
 # Q1 : identifiant et récompense mixte
 
-Chiffres et figures générés par `python -m synthesize doc/resultats/q1_id_reward` à partir de [synthesis.yaml](synthesis.yaml). La provenance (runs, paramètres, fichiers lus) est dans [sources.md](sources.md). RL : moyenne ± écart-type sur 5 graines. Baselines : un seul run.
+Chiffres et figures générés par `python -m synthesize doc/resultats/id_reward` à partir de [synthesis.yaml](synthesis.yaml). La provenance (runs, paramètres, fichiers lus) est dans [sources.md](sources.md). RL : moyenne ± écart-type sur 5 graines. Baselines : un seul run.
 
 ## Vue d'ensemble
 

@@ -1,0 +1,29 @@
+question: "L'identifiant fait-il agir les drones différemment dans une même situation, et la récompense mixte change-t-elle cette spécialisation ?"
+
+experiments:
+  names:
+    - {name: ExperienceMLPHotVector, label: "MLP + ID, récompense groupée"}
+    - {name: ExperienceMLPHotVectorMixte, label: "MLP + ID, récompense mixte"}
+    - {name: ExperienceClassiqueMLP, label: "MLP sans ID, récompense groupée (contrôle)"}
+    - {name: ExperienceClassiqueMLPMixte, label: "MLP sans ID, récompense mixte (contrôle)"}
+  vary: [hot_vector, reward_mode]
+
+defaults:
+  labels:
+    ExperienceMLPHotVector: "MLP + ID"
+    ExperienceMLPHotVectorMixte: "MLP + ID, mixed"
+    ExperienceClassiqueMLP: "MLP (no ID)"
+    ExperienceClassiqueMLPMixte: "MLP, mixed (no ID)"
+
+figures:
+  - name: specialization
+    kind: specialization
+    order: [ExperienceMLPHotVector, ExperienceMLPHotVectorMixte]
+
+  - name: specialization_families
+    kind: specialization
+    by: family
+    order: [ExperienceMLPHotVector, ExperienceMLPHotVectorMixte]
+
+tables:
+  - {name: specialization_summary, kind: specialization, threshold: 0.01}

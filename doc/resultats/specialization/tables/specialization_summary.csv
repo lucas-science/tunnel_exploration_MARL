@@ -1,0 +1,73 @@
+experiment,label,scenes,metric,value,n_runs
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",solo,mean_between_drones,0.05045004823325229,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",solo,max_between_drones,0.52723676,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",solo,scenes_above_threshold,4,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",drones,mean_between_drones,0.055342702843749036,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",drones,max_between_drones,0.46493903,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",drones,scenes_above_threshold,21,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",solo,mean_between_drones,0.07784644123225071,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",solo,max_between_drones,0.63234913,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",solo,scenes_above_threshold,6,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",drones,mean_between_drones,0.14301655487858195,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",drones,max_between_drones,0.6236646,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",drones,scenes_above_threshold,22,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",solo,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",solo,max_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",solo,scenes_above_threshold,0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",drones,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",drones,max_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",drones,scenes_above_threshold,0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",solo,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",solo,max_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",solo,scenes_above_threshold,0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",drones,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",drones,max_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",drones,scenes_above_threshold,0,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",corridor,mean_between_drones,5.355065e-05,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",dead_end,mean_between_drones,0.0016477655,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",turn,mean_between_drones,0.00034282822,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",junction,mean_between_drones,0.35076556,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",corridor,mean_between_drones,7.891057e-06,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",dead_end,mean_between_drones,0.009935524,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",turn,mean_between_drones,5.6486715e-05,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",junction,mean_between_drones,0.5372862,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",corridor,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",dead_end,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",turn,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",junction,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",corridor,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",dead_end,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",turn,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",junction,mean_between_drones,0.0,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",corridor_ahead_near,mean_between_drones,0.13458873,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",corridor_ahead_far,mean_between_drones,0.000110497975,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",corridor_behind,mean_between_drones,2.4829627e-09,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",turn_in_arm,mean_between_drones,0.041825723,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",turn_behind,mean_between_drones,4.5102428e-05,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",dead_end_behind,mean_between_drones,0.0108911395,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",junction_in_branch,mean_between_drones,0.06404902,5
+ExperienceMLPHotVector,"MLP + ID, récompense groupée",junction_behind,mean_between_drones,0.15046339,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",corridor_ahead_near,mean_between_drones,0.11960242,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",corridor_ahead_far,mean_between_drones,0.00018867532,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",corridor_behind,mean_between_drones,4.062742e-08,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",turn_in_arm,mean_between_drones,0.30811965,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",turn_behind,mean_between_drones,3.0033657e-06,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",dead_end_behind,mean_between_drones,0.041142244,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",junction_in_branch,mean_between_drones,0.04977426,5
+ExperienceMLPHotVectorMixte,"MLP + ID, récompense mixte",junction_behind,mean_between_drones,0.17099187,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",corridor_ahead_near,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",corridor_ahead_far,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",corridor_behind,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",turn_in_arm,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",turn_behind,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",dead_end_behind,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",junction_in_branch,mean_between_drones,0.0,5
+ExperienceClassiqueMLP,"MLP sans ID, récompense groupée (contrôle)",junction_behind,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",corridor_ahead_near,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",corridor_ahead_far,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",corridor_behind,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",turn_in_arm,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",turn_behind,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",dead_end_behind,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",junction_in_branch,mean_between_drones,0.0,5
+ExperienceClassiqueMLPMixte,"MLP sans ID, récompense mixte (contrôle)",junction_behind,mean_between_drones,0.0,5
