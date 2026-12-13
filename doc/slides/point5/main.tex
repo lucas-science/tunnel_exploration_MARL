@@ -40,7 +40,7 @@
   \tableofcontents[hideallsubsections]
 \end{frame}
 
-\section{Rappel du protocole}
+\section{Protocole et questions}
 
 \begin{frame}{Q1 : sans mémoire ni communication, le RL bat-il l'aléatoire ?}
   \begingroup\centering
@@ -74,6 +74,8 @@
     \textbf{Baselines :} même départ, même observation locale, mêmes règles de collision\par}
 \end{frame}
 
+\section{Couverture finale : RL contre baselines}
+
 \begin{frame}{La couverture d'une politique RL est-elle supérieure à celle des baselines ?}
   \begin{columns}[T]
     \column{0.33\textwidth}
@@ -100,7 +102,9 @@
   {\footnotesize Couverture finale sur \emph{val}. : moyenne $\pm$ écart-type sur 5 graines.}
 \end{frame}
 
-\begin{frame}{ Une politiue RL peut-elle aller "plus vite" que les baselines ?}
+\section{Vitesse d'exploration}
+
+\begin{frame}{Une politique RL peut-elle aller «~plus vite~» que les baselines ?}
   \vfill
   \centering
   \small
@@ -108,7 +112,7 @@
   \begin{tabular}{>{\color{mLightBrown}\bfseries}l >{$\displaystyle}l<{$} >{\color{muted}\footnotesize}l}
     \toprule
     1. Proportion explorée & p_e(t) = \frac{n_{m,e}(t)}{N_m} & figée après la fin de l'épisode \\[4pt]
-    2. Temps normalisé & \tau = \frac{t}{T^*_m}, \;\; T^*_m = \max\!\left(\frac{N_m}{n},\, D_m\right) & $T^*_m$ : borne basse [1] \\[4pt]
+    2. Temps normalisé & \tau = \frac{t}{T^*_m}, \;\; T^*_m = \max\!\left(\frac{N_m}{n},\, D_m\right) & $T^*_m$ : borne basse \\[4pt]
     3. Moyenne par graine & C_r(\tau) = \frac{1}{M} \sum_{m=1}^{M} \frac{1}{E} \sum_{e=1}^{E} p_e(\tau\, T^*_m) & sur épisodes et cartes \\[4pt]
     4. Courbe tracée & \bar C(\tau) = \frac{1}{R} \sum_{r=1}^{R} C_r(\tau) & $\pm$ écart-type des $C_r(\tau)$ \\
     \bottomrule
@@ -129,8 +133,6 @@
     $R = 5$ graines
   \end{columns}
 
-  \vfill
-  {\scriptsize\color{muted}[1] D. Dereniowski, Y. Disser, A. Kosowski, D. Paj\k{a}k, P. Uzna\'nski. \emph{Fast collaborative graph exploration}. Information and Computation, 2015 (ICALP 2013).\par}
 \end{frame}
 
 \begin{frame}{Sur les grandes cartes, le stochastique reste le plus rapide}
@@ -142,6 +144,8 @@
   {\footnotesize\setlength{\parskip}{0.2em}%
     Sur \emph{val}, moyenne $\pm$ écart-type sur 5 graines, baselines sur un seul run.\par}
 \end{frame}
+
+\section{Spécialisation des drones}
 
 \begin{frame}{Spécialisation : deux drones agissent-ils différemment ?}
   \begin{columns}[T,onlytextwidth]
@@ -175,17 +179,17 @@
   {\scriptsize [1] M. Bettini, A. Shankar, A. Prorok. \emph{System Neural Diversity: Measuring Behavioral Heterogeneity in Multi-Agent Learning}. arXiv:2305.02128, 2023.\par}
 \end{frame}
 
-\newcommand{\familydesc}[1]{\parbox[c]{0.38\textwidth}{\raggedright #1}}
+\newcommand{\familydesc}[1]{\parbox[c]{0.2\textwidth}{\raggedright #1}}
 \newcommand{\familystrip}[1]{\includegraphics[height=0.95cm,width=0.56\textwidth,keepaspectratio]{situations_#1}}
-\newcommand{\dronestrip}[3]{\textbf{#1} #2\par\vspace{0.1em}\includegraphics[height=0.72cm,width=\linewidth,keepaspectratio]{situations_#3}\par\vspace{0.25em}}
+\newcommand{\dronestrip}[2]{\textbf{#1}\par\vspace{0.1em}\includegraphics[height=0.72cm,width=\linewidth,keepaspectratio]{situations_#2}\par\vspace{0.25em}}
 
 \begin{frame}{Sans autre drone : 21 scènes en 4 familles}
   \small
   \begin{tabular}{@{}ll@{}}
-    \familydesc{\textbf{Couloir} (9) : 1 à 3 cases libres devant et derrière} & \raisebox{-0.5\height}{\familystrip{corridor}} \\ \noalign{\vspace{0.9em}}
-    \familydesc{\textbf{Impasse} (3) : seul le chemin d'arrivée est ouvert, sur 1 à 3 cases} & \raisebox{-0.5\height}{\familystrip{dead_end}} \\ \noalign{\vspace{0.9em}}
-    \familydesc{\textbf{Virage} (6) : branche à gauche de 1 à 3 cases, arrivée de 2 ou 3 cases} & \raisebox{-0.5\height}{\familystrip{turn}} \\ \noalign{\vspace{0.9em}}
-    \familydesc{\textbf{Intersection} (3) : fourche, T et carrefour, branches de 3 cases} & \raisebox{-0.5\height}{\familystrip{junction}} \\
+    \familydesc{\textbf{Couloir}} & \raisebox{-0.5\height}{\familystrip{corridor}} \\ \noalign{\vspace{0.9em}}
+    \familydesc{\textbf{Impasse}} & \raisebox{-0.5\height}{\familystrip{dead_end}} \\ \noalign{\vspace{0.9em}}
+    \familydesc{\textbf{Virage}} & \raisebox{-0.5\height}{\familystrip{turn}} \\ \noalign{\vspace{0.9em}}
+    \familydesc{\textbf{Intersection}} & \raisebox{-0.5\height}{\familystrip{junction}} \\
   \end{tabular}
 
   \vfill
@@ -196,16 +200,16 @@
   \footnotesize
   \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
-    \dronestrip{Couloir, drone collé devant}{(4)}{corridor_ahead_near}
-    \dronestrip{Couloir, drone devant}{(2) : à 2 ou 3 cases}{corridor_ahead_far}
-    \dronestrip{Couloir, drone derrière}{(3) : à 1, 2 ou 3 cases}{corridor_behind}
-    \dronestrip{Impasse, drone derrière}{(2) : à 1 ou 3 cases}{dead_end_behind}
+    \dronestrip{Couloir, drone collé devant}{corridor_ahead_near}
+    \dronestrip{Couloir, drone devant}{corridor_ahead_far}
+    \dronestrip{Couloir, drone derrière}{corridor_behind}
+    \dronestrip{Impasse, drone derrière}{dead_end_behind}
 
     \column{0.48\textwidth}
-    \dronestrip{Virage, drone dans le virage}{(7) : à 1 à 3 cases}{turn_in_arm}
-    \dronestrip{Virage, drone derrière}{(2) : à 1 ou 3 cases}{turn_behind}
-    \dronestrip{Intersection, drone dans une branche}{(5)}{junction_in_branch}
-    \dronestrip{Intersection, drone collé derrière}{(3)}{junction_behind}
+    \dronestrip{Virage, drone dans le virage}{turn_in_arm}
+    \dronestrip{Virage, drone derrière}{turn_behind}
+    \dronestrip{Intersection, drone dans une branche}{junction_in_branch}
+    \dronestrip{Intersection, drone collé derrière}{junction_behind}
   \end{columns}
 
   \vfill
@@ -254,7 +258,7 @@
   \includegraphics[height=0.72\textheight]{specialization_drones_junction_in_branch}
 \end{frame}
 
-\section{Ensuite ?}
+\section{Suite du travail}
 
 \begin{frame}{Suite du travail}
   \begin{enumerate}
