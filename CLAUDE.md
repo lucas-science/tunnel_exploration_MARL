@@ -14,7 +14,7 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest tests/test_tunnel_en
 .venv/bin/python -m train                                  # CPU sampling defaults
 .venv/bin/python -m train --sampling-device cuda --n-envs 512 --frames-per-batch 25600 --eval-interval 204800
 .venv/bin/python -m evaluate runs/<experiment>   # big_maps/test, writes runs/<experiment>/evaluation/
-.venv/bin/python -m evaluate tremaux --n-agents 4                     # baseline from src/algo/, writes runs/Baseline_tremaux/evaluation/
+.venv/bin/python -m evaluate tremaux --n-agents 4                     # baseline from src/algo/, writes runs/Baselines/Baseline_tremaux/evaluation/
 .venv/bin/python -m evaluate runs/<experiment> --video  # also renders the videos
 .venv/bin/python -m analyze policy_probe runs/<experiment>       # finer analyses, writes runs/<experiment>/analyses/
 .venv/bin/python -m synthesize --list                            # experiments of runs/ and the parameters that differ
@@ -51,7 +51,7 @@ All state is batched tensors of shape `(num_envs, ...)`, with per-agent data und
 
 - `TunnelExperiment` subclasses `Experiment`. `_setup_task` swaps the test env to the eval maps with `fixed_maps=True`, so env index `i` plays map `i % len(eval_maps)` and `evaluation_episodes = len(eval_maps) * --eval-repeats` covers each map `--eval-repeats` times. The test env auto-resets envs whose episode ends before `max_steps`, so `_on_evaluation_end` reads the coverage at each env's first `done` (`first_episode_coverage`), never at the last step. The evaluation is stochastic by default (`--eval-mode`), and runs trained before 2026-12-13 logged a greedy `eval/coverage_at_episode_end` read at the last step. `_setup_algorithm` forces on-policy buffer storage to CPU to save GPU memory.
 - `train.py` starts from BenchMARL's YAML configs and overrides them in `build_experiment`. It also monkeypatches `generate_exp_name` to get the `runs/<timestamp>_...` folder names.
-- Evaluation (`evaluate.py`, `src/evaluation/`) and analyses (`analyze.py`, `src/analyses/`) are documented in `src/evaluation/CLAUDE.md` and `src/analyses/CLAUDE.md`. Chunks and device change the random draws of the evaluation: compare evaluations only at the same `--device` and `--workers`.
+- Evaluation (`evaluate.py`, `src/evaluation/`) and analyses (`analyze.py`, `src/analyses/`) are documented in `src/evaluation/CLAUDE.md` and `src/analyses/CLAUDE.md`. Evaluation and analyses play one job per (run, mode, map set) through the same process pool; the device changes the random draws, `--workers` does not: compare results only at the same `--device`.
 - Every cross-experiment figure or number (ablations, comparisons, coverage against steps / T*) goes through `python -m synthesize` and `src/synthesis/`, following the `synthesis` skill: no one-off script.
 - `src/evaluation/evaluators.py` aliases `multi_agent_RL.benchmarl_task` and `benchmarl_task` to `src.benchmarl_task` in `sys.modules`, so checkpoints pickled before the moves to the repo root and then to `src/` still load. Keep this alias, and note that renaming or moving `src/benchmarl_task.py` breaks checkpoint reloading.
 
@@ -63,4 +63,4 @@ All state is batched tensors of shape `(num_envs, ...)`, with per-agent data und
 
 - Maps live in `envs/small_maps/` (all 15x15, used by every run trained before 2026-12-09, no longer used) and `envs/big_maps/` (all 50x50, training and evaluation defaults), each split into `train/`, `val/` and `test/`, with the same families in both sets (test files have the same names). Keep every map of a set at the set's size. `train/` is for training, `val/` for tuning and evaluation during training. `test/` is for final evaluation only and must never be used to tune anything.
 - The key metric is `coverage_at_episode_end` (`eval/coverage_at_episode_end` on the validation maps).
-- `runs/` is gitignored. Runs of one experiment go in `runs/<experiment>/` (`train.py --experiment`), with the evaluation in `runs/<experiment>/evaluation/`.
+- `runs/` is gitignored. Runs of one experiment go in one folder (`train.py --experiment`), with the evaluation in its `evaluation/` and the analyses in its `analyses/`. Experiments are grouped in subfolders (`runs/Baselines/`, `runs/Classiques/`, `runs/Communications/`): `train.py --experiment Classiques/<name>`. Syntheses find an experiment by its folder name at any depth (`src/synthesis/catalog.py`, `experiment_folders`), so experiment names must stay unique across `runs/`.

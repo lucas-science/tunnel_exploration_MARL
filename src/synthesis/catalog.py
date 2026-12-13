@@ -24,6 +24,38 @@ class CatalogError(Exception):
     pass
 
 
+def is_experiment(folder: Path) -> bool:
+    """Un dossier d'expérience contient des runs (config.pkl), une évaluation ou des analyses ; les autres dossiers
+    de runs/ (Baselines/, Classiques/...) ne font que regrouper des expériences."""
+    if folder.name.startswith(BASELINE_PREFIX) or (folder / "evaluation").is_dir() or (folder / "analyses").is_dir():
+        return True
+    return any((p / "config.pkl").exists() for p in folder.iterdir() if p.is_dir())
+
+
+def experiment_folders(root: Path | None = None) -> dict[str, Path]:
+    """Nom -> dossier de chaque expérience de runs/, à n'importe quelle profondeur. Le nom est celui du dossier."""
+    found: dict[str, Path] = {}
+    for folder in sorted(p for p in (root or RUNS_DIR).iterdir() if p.is_dir() and p.name != "logs"):
+        if not is_experiment(folder):
+            nested = experiment_folders(folder)
+        else:
+            nested = {folder.name: folder}
+        for name, path in nested.items():
+            if name in found:
+                raise CatalogError(f"deux expériences s'appellent {name} : {found[name]} et {path}")
+            found[name] = path
+    return found
+
+
+def experiment_folder(name: str) -> Path:
+    base = name.partition(ABLATION_SEPARATOR)[0]
+    return experiment_folders().get(base, RUNS_DIR / base)
+
+
+def runs_path(folder: Path) -> str:
+    return f"runs/{folder.relative_to(RUNS_DIR)}"
+
+
 @dataclass
 class Experiment:
     name: str
@@ -33,7 +65,7 @@ class Experiment:
 
     @property
     def folder(self) -> Path:
-        return RUNS_DIR / self.name.partition(ABLATION_SEPARATOR)[0]
+        return experiment_folder(self.name)
 
     @property
     def evaluated(self) -> bool:
@@ -41,8 +73,9 @@ class Experiment:
 
 
 def evaluation_folder(name: str) -> Path:
-    base, _, ablation = name.partition(ABLATION_SEPARATOR)
-    return RUNS_DIR / base / (f"evaluation_message_{ablation}" if ablation else "evaluation")
+    ablation = name.partition(ABLATION_SEPARATOR)[2]
+    folder = experiment_folder(name)
+    return folder / "analyses" / "ablation" / ablation if ablation else folder / "evaluation"
 
 
 def run_params(run: Path) -> dict:
@@ -77,7 +110,7 @@ def load_experiment(name: str) -> Experiment:
         if not experiment.params.get("communication"):
             raise CatalogError(f"{name} : {base} n'a pas de communication")
         return Experiment(name, experiment.kind, {**experiment.params, "message_ablation": ablation}, experiment.runs)
-    folder = RUNS_DIR / name
+    folder = experiment_folder(name)
     if not folder.is_dir():
         raise CatalogError(f"{name} n'existe pas dans runs/")
     if name.startswith(BASELINE_PREFIX):
@@ -93,8 +126,7 @@ def load_experiment(name: str) -> Experiment:
 
 
 def catalog() -> list[Experiment]:
-    names = sorted(p.name for p in RUNS_DIR.iterdir() if p.is_dir() and p.name != "logs")
-    return [load_experiment(name) for name in names]
+    return [load_experiment(name) for name in sorted(experiment_folders())]
 
 
 def select(experiments: list[Experiment], **params) -> list[Experiment]:

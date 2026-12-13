@@ -6,7 +6,7 @@ Chiffres et figures générés par `python -m synthesize research/resultats/comm
 
 ## Protocole
 
-Le signal qu'un drone reçoit d'une direction mélange deux informations : la présence d'un drone dans cette direction à moins de 6 cases de tunnel (le routage, qui contourne les virages), et le message de ce drone. Pour les séparer, les politiques entraînées avec communication sont réévaluées sur les mêmes épisodes en remplaçant les messages (`python -m evaluate runs/<exp> --message-ablation shuffle constant zero`) :
+Le signal qu'un drone reçoit d'une direction mélange deux informations : la présence d'un drone dans cette direction à moins de 6 cases de tunnel (le routage, qui contourne les virages), et le message de ce drone. Pour les séparer, les politiques entraînées avec communication sont rejouées sur les mêmes épisodes en remplaçant les messages (*python -m analyze ablation runs/<exp>*), la version avec les vrais messages (*@none*) étant jouée dans la même passe :
 
 - *messages permutés* : à chaque pas, les messages sont tirés au hasard parmi ceux de tous les drones de tous les épisodes. La présence et la distribution des messages sont gardées, le contenu ne correspond plus à l'émetteur.
 - *message constant* : chaque drone envoie la moyenne des messages du pas. Seule la présence reste.

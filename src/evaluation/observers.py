@@ -25,6 +25,10 @@ class Observer:
     def keep(self, alive: torch.Tensor) -> None:
         pass
 
+    def result(self):
+        """Ce que l'observateur renvoie du worker au process principal, à la fin du job."""
+        return None
+
 
 class Recorder(Observer):
     def __init__(self, animated: list[int], show_signal: bool = True) -> None:

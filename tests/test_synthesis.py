@@ -77,11 +77,11 @@ def test_score_reads_the_summary(fake_runs):
 
 
 def test_message_ablation_reads_its_own_evaluation(fake_runs):
-    folder = fake_runs / "ExpA" / "evaluation_message_shuffle"
-    folder.mkdir()
+    folder = fake_runs / "ExpA" / "analyses" / "ablation" / "shuffle"
+    folder.mkdir(parents=True)
     (folder / "summary.csv").write_text(SUMMARY.replace("0.8,0.05", "0.7,0.05"), encoding="utf-8")
     assert metrics.score("ExpA@shuffle", "small_maps", "stochastic", "final_coverage").mean == pytest.approx(70)
-    with pytest.raises(DataError, match="python -m evaluate runs/ExpA --message-ablation zero"):
+    with pytest.raises(DataError, match="python -m analyze ablation runs/ExpA"):
         metrics.score("ExpA@zero", "small_maps", "greedy", "final_coverage")
 
 
@@ -174,3 +174,32 @@ def test_every_scene_has_a_family():
     from src.analyses.situations.constants import SITUATIONS, SITUATIONS_WITH_DRONES
     from src.analyses.situations.families import OTHER, family_of
     assert all(family_of(name) != OTHER for name in [*SITUATIONS, *SITUATIONS_WITH_DRONES])
+
+
+def test_paired_effects_subtract_per_run():
+    import numpy as np
+    from src.analyses.ablation import paired_effects
+
+    maps = ["big_maps/test/01_organic.csv", "big_maps/test/02_grid_city.csv"]
+    scores = {v: {(run, "greedy"): np.array(values[k]) for k, run in enumerate(["r0", "r1"])}
+              for v, values in {"none": [[0.9, 0.8], [0.6, 0.5]], "shuffle": [[0.8, 0.7], [0.5, 0.4]],
+                                "zero": [[0.5, 0.5], [0.3, 0.3]]}.items()}
+    rows = {(r["group"], r["effect"]): r for r in paired_effects(scores, ["r0", "r1"], maps)}
+    assert rows["all", "content"]["mean"] == pytest.approx(0.1)
+    assert rows["all", "content"]["std"] == pytest.approx(0.0)
+    assert rows["all", "presence"]["mean"] == pytest.approx(0.2)
+    assert rows["all", "total"]["ci_low"] < rows["all", "total"]["mean"]
+
+
+def test_experiments_are_found_in_runs_subfolders(tmp_path, monkeypatch):
+    monkeypatch.setattr(catalog, "RUNS_DIR", tmp_path)
+    (tmp_path / "Classiques" / "ExpA" / "seed0").mkdir(parents=True)
+    (tmp_path / "Classiques" / "ExpA" / "seed0" / "config.pkl").touch()
+    (tmp_path / "Baselines" / "Baseline_random").mkdir(parents=True)
+    (tmp_path / "logs").mkdir()
+    assert catalog.experiment_folders() == {"Baseline_random": tmp_path / "Baselines" / "Baseline_random",
+                                            "ExpA": tmp_path / "Classiques" / "ExpA"}
+    assert catalog.evaluation_folder("ExpA@zero") == tmp_path / "Classiques" / "ExpA" / "analyses" / "ablation" / "zero"
+    (tmp_path / "Other" / "ExpA" / "evaluation").mkdir(parents=True)
+    with pytest.raises(CatalogError, match="deux expériences s'appellent ExpA"):
+        catalog.experiment_folders()

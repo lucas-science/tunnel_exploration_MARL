@@ -3,27 +3,27 @@ question: "Le contenu des messages appris sert-il, ou seulement la présence des
 experiments:
   names:
     - {name: ExperienceClassiqueMLPMixte, label: "Sans communication"}
-    - {name: ExperienceBasicCommunication, label: "Communication"}
+    - {name: ExperienceBasicCommunication@none, label: "Communication"}
     - {name: ExperienceBasicCommunication@shuffle, label: "Communication, messages permutés"}
     - {name: ExperienceBasicCommunication@constant, label: "Communication, message constant"}
     - {name: ExperienceBasicCommunication@zero, label: "Communication, silence"}
-    - {name: ExperienceCommunicationDiagonal, label: "Communication + diagonales"}
+    - {name: ExperienceCommunicationDiagonal@none, label: "Communication + diagonales"}
     - {name: ExperienceCommunicationDiagonal@shuffle, label: "Communication + diagonales, messages permutés"}
     - {name: ExperienceCommunicationDiagonal@constant, label: "Communication + diagonales, message constant"}
     - {name: ExperienceCommunicationDiagonal@zero, label: "Communication + diagonales, silence"}
 
-maps: [small_maps, big_maps]
+maps: [big_maps]
 modes: [greedy, stochastic]
 
 defaults:
   size: [3.4, 2.8]
   labels:
     ExperienceClassiqueMLPMixte: "No comm."
-    ExperienceBasicCommunication: "Comm."
+    ExperienceBasicCommunication@none: "Comm."
     ExperienceBasicCommunication@shuffle: "Shuffled"
     ExperienceBasicCommunication@constant: "Constant"
     ExperienceBasicCommunication@zero: "Silenced"
-    ExperienceCommunicationDiagonal: "Comm."
+    ExperienceCommunicationDiagonal@none: "Comm."
     ExperienceCommunicationDiagonal@shuffle: "Shuffled"
     ExperienceCommunicationDiagonal@constant: "Constant"
     ExperienceCommunicationDiagonal@zero: "Silenced"
@@ -33,17 +33,17 @@ figures:
     kind: bars
     metric: final_coverage
     baselines: false
-    order: [ExperienceClassiqueMLPMixte, ExperienceBasicCommunication, ExperienceBasicCommunication@shuffle,
+    order: [ExperienceClassiqueMLPMixte, ExperienceBasicCommunication@none, ExperienceBasicCommunication@shuffle,
             ExperienceBasicCommunication@constant, ExperienceBasicCommunication@zero]
-    ylim: {small_maps: [60, 100], big_maps: [0, 100]}
+    ylim: [0, 100]
 
   - name: message_ablation_diagonal
     kind: bars
     metric: final_coverage
     baselines: false
-    order: [ExperienceClassiqueMLPMixte, ExperienceCommunicationDiagonal, ExperienceCommunicationDiagonal@shuffle,
+    order: [ExperienceClassiqueMLPMixte, ExperienceCommunicationDiagonal@none, ExperienceCommunicationDiagonal@shuffle,
             ExperienceCommunicationDiagonal@constant, ExperienceCommunicationDiagonal@zero]
-    ylim: {small_maps: [60, 100], big_maps: [0, 100]}
+    ylim: [0, 100]
 
 tables:
   - name: overview

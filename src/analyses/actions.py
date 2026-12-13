@@ -3,14 +3,15 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from src.analyses.base import Analysis
+from src.analyses.base import BASE_PASS, Analysis
 from src.analyses.plots import mean_std, plot_situations
 from src.analyses.situations.constants import SITUATIONS, SITUATIONS_WITH_DRONES
 from src.analyses.situations.encoding import DRONE_SITUATIONS, WALL_SITUATIONS, observed_situations, situation_name
+from src.evaluation.jobs import run_label
 from src.evaluation.observers import Observer
 from src.evaluation.table.rows import write_csv
+from src.evaluation.table.stats import unique
 from src.tunnel_env import ACTIONS, GROUP, TunnelEnv
-from src.tunnel_map import map_set
 
 SCENES = {**SITUATIONS, **SITUATIONS_WITH_DRONES}
 
@@ -25,27 +26,26 @@ class SituationObserver(Observer):
         index = (self.drones.expand_as(actions), *situations.unbind(-1), actions)
         self.counts.index_put_(index, torch.ones_like(actions, dtype=self.counts.dtype), accumulate=True)
 
+    def result(self) -> np.ndarray:
+        return self.counts.cpu().numpy()
+
 
 class ActionsBySituation(Analysis):
     name = "actions_by_situation"
 
-    def __init__(self, args) -> None:
-        super().__init__(args)
-        self.seen = []
+    def observer(self) -> type[Observer]:
+        return SituationObserver
 
-    def observer(self, run, mode, maps) -> Observer:
-        spy = SituationObserver()
-        self.seen.append((run, mode, maps, spy))
-        return spy
+    def receive(self, pass_name, coverage_over_time, episode_lengths, observations, out) -> None:
+        if pass_name == BASE_PASS:
+            self.counts = observations
 
     def write(self, out: Path) -> None:
-        spies_by_group = {}
-        for run, mode, maps, spy in self.seen:
-            spies_by_group.setdefault((map_set(maps[0]), mode), []).append(spy)
-
+        runs = [run_label(run) for run in self.args.runs]
+        groups = unique((maps_name, mode) for _, mode, maps_name in self.counts)
         rows = []
-        for (maps_name, mode), spies in spies_by_group.items():
-            counts = np.stack([spy.counts.cpu().numpy() for spy in spies])
+        for maps_name, mode in groups:
+            counts = np.stack([self.counts[run, mode, maps_name] for run in runs])
             shape = counts.shape[2:-1]
             counts = counts.reshape(*counts.shape[:2], -1, counts.shape[-1])
             totals = counts.sum((0, 1, 3))

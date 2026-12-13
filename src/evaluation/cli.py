@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 
 import torch
@@ -22,7 +23,18 @@ def add_episode_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--n-agents", type=int, default=4, help="algorithme uniquement")
     parser.add_argument("--view-range", type=int, default=3, help="algorithme uniquement")
-    parser.add_argument("--experiment", help="algorithme uniquement : sous-dossier de runs/ (défaut Baseline_<algo>)")
+    parser.add_argument("--experiment", help="algorithme uniquement : sous-dossier de runs/ (défaut Baselines/Baseline_<algo>)")
+
+
+def add_parallel_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--workers", type=int,
+                        help="plafond, réduit selon la mémoire disponible (défaut 8 sur cpu, 3 sur cuda)")
+    parser.add_argument("--memory-fraction", type=float, default=0.7,
+                        help="part de la mémoire disponible au lancement que les process peuvent utiliser")
+
+
+def default_workers(device: str) -> int:
+    return 3 if device.startswith("cuda") else min(8, os.cpu_count() or 1)
 
 
 def find_runs(folder: Path) -> list[Path]:
@@ -37,7 +49,7 @@ def resolve_target(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
     except FileNotFoundError as error:
         parser.error(str(error))
     if args.target in ALGORITHMS:
-        args.folder = RUNS_DIR / (args.experiment or f"Baseline_{args.target}")
+        args.folder = RUNS_DIR / (args.experiment or f"Baselines/Baseline_{args.target}")
         args.runs = [args.target]
         return
     args.folder = Path(args.target)

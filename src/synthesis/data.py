@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.synthesis.catalog import ABLATION_SEPARATOR, RUNS_DIR, evaluation_folder
+from src.synthesis.catalog import ABLATION_SEPARATOR, RUNS_DIR, evaluation_folder, experiment_folder, runs_path
 
 READ: dict[Path, float] = {}
 
@@ -19,9 +19,10 @@ class DataError(Exception):
 def evaluation_file(experiment: str, name: str) -> Path:
     path = evaluation_folder(experiment) / name
     if not path.exists():
-        base, _, ablation = experiment.partition(ABLATION_SEPARATOR)
-        option = f" --message-ablation {ablation}" if ablation else ""
-        raise DataError(f"{path.relative_to(RUNS_DIR.parent)} manque : lance python -m evaluate runs/{base}{option}")
+        ablation = experiment.partition(ABLATION_SEPARATOR)[2]
+        target = runs_path(experiment_folder(experiment))
+        command = f"analyze ablation {target}" if ablation else f"evaluate {target}"
+        raise DataError(f"{path.relative_to(RUNS_DIR.parent)} manque : lance python -m {command}")
     READ[path] = path.stat().st_mtime
     return path
 
@@ -62,9 +63,10 @@ def families(experiment: str, maps: str) -> list[str]:
 
 
 def analysis_file(experiment: str, analysis: str, name: str) -> Path:
-    path = RUNS_DIR / experiment / "analyses" / analysis / name
+    folder = experiment_folder(experiment)
+    path = folder / "analyses" / analysis / name
     if not path.exists():
-        raise DataError(f"{path.relative_to(RUNS_DIR.parent)} manque : lance python -m analyze {analysis} runs/{experiment}")
+        raise DataError(f"{path.relative_to(RUNS_DIR.parent)} manque : lance python -m analyze {analysis} {runs_path(folder)}")
     READ[path] = path.stat().st_mtime
     return path
 

@@ -12,7 +12,7 @@ def unique(values) -> list:
     return list(dict.fromkeys(values))
 
 
-def mean_ci(values: np.ndarray) -> tuple[np.ndarray, ...]:
+def mean_ci(values: np.ndarray, clip: bool = True) -> tuple[np.ndarray, ...]:
     n = len(values)
     mean = values.mean(0)
     if n < 2:
@@ -20,6 +20,8 @@ def mean_ci(values: np.ndarray) -> tuple[np.ndarray, ...]:
         return mean, nan, nan, nan
     std = values.std(0, ddof=1)
     half = (T_95[n - 2] if n - 2 < len(T_95) else 1.96) * std / np.sqrt(n)
+    if not clip:
+        return mean, std, mean - half, mean + half
     return mean, std, np.clip(mean - half, 0, 1), np.clip(mean + half, 0, 1)
 
 

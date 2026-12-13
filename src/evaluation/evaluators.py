@@ -23,6 +23,7 @@ sys.modules["multi_agent_RL.benchmarl_task"] = benchmarl_task
 sys.modules["benchmarl_task"] = benchmarl_task
 
 Actor = Callable[[TensorDictBase], TensorDictBase]
+PrepareEnv = Callable[[TunnelEnv, int], None]
 BEST_CHECKPOINT = "best.txt"
 
 
@@ -30,7 +31,7 @@ class Evaluator:
     modes: dict[str, ExplorationType]
     config: dict
     device: str = "cpu"
-    message_ablation: str = "none"
+    prepare_env: PrepareEnv | None = None
 
     def __enter__(self) -> Evaluator:
         return self
@@ -76,11 +77,8 @@ class Evaluator:
         env = self.make_env(tunnel_maps, episodes, max_steps)
         env.set_seed(seed)
         torch.manual_seed(seed)
-        if self.message_ablation != "none":
-            if env.comm is None:
-                raise ValueError("--message-ablation demande un run entraîné avec communication")
-            env.comm.ablation = self.message_ablation
-            env.comm.ablation_rng.manual_seed(seed)
+        if self.prepare_env is not None:
+            self.prepare_env(env, seed)
         device = env.device
         n = env.num_envs
         diameters = torch.tensor([m.diameter for m in tunnel_maps], dtype=torch.float)
@@ -140,9 +138,8 @@ class Evaluator:
 class PolicyEvaluator(Evaluator):
     modes = {"greedy": ExplorationType.DETERMINISTIC, "stochastic": ExplorationType.RANDOM}
 
-    def __init__(self, run_path: Path, device: str = "cpu", message_ablation: str = "none") -> None:
+    def __init__(self, run_path: Path, device: str = "cpu") -> None:
         self.device = device
-        self.message_ablation = message_ablation
         checkpoint = self.checkpoint(run_path)
         self._tmp = tempfile.TemporaryDirectory()
         self.experiment = Experiment.reload_from_file(

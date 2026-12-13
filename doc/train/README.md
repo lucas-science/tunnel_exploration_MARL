@@ -85,7 +85,7 @@ On CPU, ~120 envs are enough (more barely speeds up). On GPU, the MAPPO global m
 | Option | Default | |
 | --- | --- | --- |
 | `--seed` | 0 | one or more seeds; one run per seed, named `..._seed<N>` |
-| `--experiment` | empty | subfolder of `runs/` to save the runs in |
+| `--experiment` | empty | subfolder of `runs/` to save the runs in, e.g. `Classiques/<name>`. Syntheses find an experiment by its folder name at any depth, so keep names unique |
 | `--loggers` | `csv tensorboard` | also `wandb` (needs `pip install wandb` + `wandb login`) |
 
 ## Outputs

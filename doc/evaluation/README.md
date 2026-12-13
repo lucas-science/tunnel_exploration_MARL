@@ -9,7 +9,7 @@
 ```bash
 python -m evaluate runs/<experiment>                 # every run of the experiment, on big_maps/test
 python -m evaluate runs/<experiment> --video         # also render the videos
-python -m evaluate tremaux --n-agents 4              # a baseline, writes runs/Baseline_tremaux/evaluation/
+python -m evaluate tremaux --n-agents 4              # a baseline, writes runs/Baselines/Baseline_tremaux/evaluation/
 python -m evaluate runs/<experiment> --maps big_maps/val --output evaluation_val
 ```
 
@@ -35,12 +35,11 @@ Each run is evaluated from the checkpoint named in `checkpoints/best.txt` (writt
 | `--max-steps` | 10000 | safety cap on the episode length |
 | `--seed` | 0 | the same seed for every run |
 | `--output` | `evaluation` | results subfolder, e.g. `evaluation_val` for `--maps big_maps/val` |
-| `--device` | `cuda` if available | device of the environment and the policy. On `cuda`, each (run, mode, map set) is a single batch; on `cpu`, it is split into chunks of maps |
-| `--workers` | 8 on cpu, 3 on cuda | upper bound on the parallel processes; fewer run at once when the memory measured for each task does not fit the budget |
+| `--device` | `cuda` if available | device of the environment and the policy. Each (run, mode, map set) is one job, a single batch of `maps × episodes` environments. `cpu` works too, but was slower at 30 episodes per map |
+| `--workers` | 8 on cpu, 3 on cuda | upper bound on the parallel jobs; fewer run at once when the memory measured for each task does not fit the budget. It does not change the results |
 | `--memory-fraction` | 0.7 | share of the memory available at launch that the evaluation may use |
-| `--message-ablation` | `none` | communication runs only, see [Message ablation](#message-ablation) |
 
-Results only match between evaluations with the same `--device` and `--workers`, since the chunks change the random draws.
+Results only match between evaluations on the same `--device`, which changes the random draws.
 
 ### Videos
 
@@ -71,23 +70,6 @@ Results go to `runs/<experiment>/<output>/`, split by map set:
 
 Tables show the mean ± standard deviation over runs (`summary.csv` also keeps the Student 95 % CI). With a single run (a baseline, or a folder holding one run) there is no spread over runs: tables show the mean [95 % CI over episodes] instead, each episode index giving one score averaged over the maps (`ci_over` column of `summary.csv`). The syntheses use this CI for the error bars of the baselines.
 
-## Message ablation
-
-For runs trained with `--communication`, the messages can be replaced at evaluation time to see what they carry:
-
-```bash
-python -m evaluate runs/<experiment> --message-ablation none shuffle constant zero
-```
-
-| Mode | Messages received |
-| --- | --- |
-| `none` | the real ones |
-| `shuffle` | permuted at random across drones and episodes at each step: presence kept, content lost |
-| `constant` | every drone sends the mean message of the step |
-| `zero` | silence, the received signals are all 0 |
-
-The signal received from a direction tells whether a drone is in that direction within `--communication-range` tunnel cells, and gives that drone's message. `none` − `shuffle` measures what the message content brings; `shuffle` − `zero` what the presence of a drone brings. Each mode other than `none` writes to `<output>_message_<mode>/`, read in a synthesis as `<experiment>@<mode>` (see `research/resultats/communication/`).
-
 ## Baselines
 
 Any algorithm of `src/algo/` can be given instead of a folder. It plays the same maps, episodes, seed, collisions and coverage measure as the policies, and produces the same files.
@@ -95,7 +77,7 @@ Any algorithm of `src/algo/` can be given instead of a folder. It plays the same
 | Option | Default | |
 | --- | --- | --- |
 | `--n-agents` / `--view-range` | 4 / 3 | environment of the algorithm |
-| `--experiment` | `Baseline_<algo>` | output folder in `runs/` |
+| `--experiment` | `Baselines/Baseline_<algo>` | output folder in `runs/` |
 
 | Algorithm | Behaviour |
 | --- | --- |
@@ -117,7 +99,7 @@ To add an algorithm, subclass `src.algo.base.Algorithm`: `reset()` initialises i
 | --- | --- |
 | `src/evaluation/evaluators.py` | episodes of a policy or a baseline |
 | `src/evaluation/observers.py` | hooks called at every step |
-| `src/evaluation/jobs.py` | parallel jobs, chunks of maps |
+| `src/evaluation/jobs.py` | parallel jobs, one per (run, mode, map set), with their observers |
 | `src/evaluation/cli.py` | options shared with `analyze.py` |
 | `src/evaluation/results.py`, `table/` | statistics, CSV rows, `summary.md` / `summary.csv` |
 | `src/evaluation/visual/` | figure style, plots, videos |

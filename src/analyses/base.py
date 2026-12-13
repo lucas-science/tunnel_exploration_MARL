@@ -2,12 +2,21 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import Any
 
-from src.evaluation.evaluators import Evaluator
-from src.evaluation.observers import Observer
+import numpy as np
+
+from src.evaluation.evaluators import Evaluator, PrepareEnv
+from src.evaluation.jobs import ObservationKey, ObserverFactory
+
+BASE_PASS = "base"
 
 
 class Analysis:
+    """Une analyse avec needs_episodes reçoit les épisodes joués par analyze.py : la passe de base, où tournent
+    les observateurs de toutes les analyses, puis ses propres passes (passes()). Sans needs_episodes, collect est
+    appelé une fois par run et aucun épisode n'est joué."""
+
     name: str
     needs_episodes = True
 
@@ -18,8 +27,16 @@ class Analysis:
     def __init__(self, args: argparse.Namespace) -> None:
         self.args = args
 
-    def observer(self, run: str, mode: str, maps: list[str]) -> Observer:
-        raise NotImplementedError
+    def observer(self) -> ObserverFactory | None:
+        return None
+
+    def passes(self) -> dict[str, PrepareEnv]:
+        return {}
+
+    def receive(self, pass_name: str, coverage_over_time: dict[tuple[str, str], np.ndarray],
+                episode_lengths: dict[tuple[str, str], np.ndarray], observations: dict[ObservationKey, Any],
+                out: Path) -> None:
+        pass
 
     def collect(self, run: str, evaluator: Evaluator) -> None:
         raise NotImplementedError
