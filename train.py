@@ -59,7 +59,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--n-envs", type=int, default=120)
     parser.add_argument("--minibatch-size", type=int, default=2000)
     parser.add_argument("--epochs", type=int, default=15)
+    parser.add_argument("--entropy-coef", type=float, default=0.0)
     parser.add_argument("--eval-interval", type=int, default=120_000)
+    parser.add_argument(
+        "--eval-mode", default="stochastic", choices=["stochastic", "greedy"]
+    )
+    parser.add_argument("--eval-repeats", type=int, default=4)
     parser.add_argument("--checkpoint-interval", type=int, default=0)
     parser.add_argument("--checkpoint-method", default="best", choices=["best", "last"])
     parser.add_argument("--early-stop-window-length", type=int, default=5)
@@ -77,6 +82,10 @@ def parse_args() -> argparse.Namespace:
             f"--frames-per-batch ({args.frames_per_batch}) must be a multiple of "
             f"--n-envs ({args.n_envs}), e.g. {args.n_envs * 50}"
         )
+    if args.eval_repeats < 1:
+        parser.error("--eval-repeats must be at least 1")
+    if args.entropy_coef and args.algo not in ("mappo", "ippo"):
+        parser.error("--entropy-coef only applies to --algo mappo or ippo")
     if args.early_stop_window_length < 1:
         parser.error("--early-stop-window-length must be at least 1")
     for name in ("eval_interval", "checkpoint_interval"):
@@ -123,7 +132,8 @@ def build_experiment(args: argparse.Namespace, seed: int) -> TunnelExperiment:
     config.on_policy_n_minibatch_iters = args.epochs
     config.evaluation_interval = args.eval_interval
     if eval_maps:
-        config.evaluation_episodes = len(eval_maps)
+        config.evaluation_episodes = len(eval_maps) * args.eval_repeats
+    config.evaluation_deterministic_actions = args.eval_mode == "greedy"
     config.render = False
     config.loggers = args.loggers
     config.checkpoint_interval = args.checkpoint_interval
@@ -140,6 +150,8 @@ def build_experiment(args: argparse.Namespace, seed: int) -> TunnelExperiment:
     algorithm_config = ALGORITHMS[args.algo].get_from_yaml()
     if hasattr(algorithm_config, "minibatch_advantage"):
         algorithm_config.minibatch_advantage = True
+    if hasattr(algorithm_config, "entropy_coef"):
+        algorithm_config.entropy_coef = args.entropy_coef
 
     critic_model_config = MlpConfig.get_from_yaml()
     if args.algo == "mappo":

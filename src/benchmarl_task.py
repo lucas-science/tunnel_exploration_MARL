@@ -102,6 +102,12 @@ def unwrap(env: EnvBase) -> TunnelEnv:
     return env
 
 
+def first_episode_coverage(rollout: TensorDictBase) -> float:
+    done = rollout.get(("next", "done")).reshape(-1)
+    step = int(done.float().argmax()) if done.any() else len(done) - 1
+    return rollout.get(("next", GROUP, "info", "coverage"))[step].float().mean().item()
+
+
 class EarlyStop(BaseException):
     pass
 
@@ -145,11 +151,8 @@ class TunnelExperiment(Experiment):
                 buffer.storage.device = torch.device("cpu")
 
     def _on_evaluation_end(self, rollouts: list[TensorDictBase]) -> None:
-        coverage = [
-            r.get(("next", GROUP, "info", "coverage"))[-1].float().mean()
-            for r in rollouts
-        ]
-        mean_coverage = sum(coverage).item() / len(coverage)
+        coverage = [first_episode_coverage(r) for r in rollouts]
+        mean_coverage = sum(coverage) / len(coverage)
         window = getattr(self.config, "early_stop_window_length", 1)
         self.coverage_history.append(mean_coverage)
         recent = self.coverage_history[-window:]

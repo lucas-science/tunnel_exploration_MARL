@@ -35,7 +35,7 @@ run crash at the end, before the final checkpoint.
 | `--algo` | `mappo` | `mappo`, `ippo`, `qmix`, `vdn`, `iql` |
 | `--model` | `mlp` | `mlp`, or `gru` (memory, slower) |
 | `--maps` | `big_maps/train` | maps or folders, relative to `envs/`, uniformly picked during training |
-| `--eval-maps` | `big_maps/val` | maps or folders used by the evaluation; each map is played once per evaluation. Empty (`--eval-maps`) to evaluate on the training maps |
+| `--eval-maps` | `big_maps/val` | maps or folders used by the evaluation; each map is played `--eval-repeats` times per evaluation. Empty (`--eval-maps`) to evaluate on the training maps |
 | `--n-agents` / `--view-range` / `--max-steps` | 4 / 3 / 500 | environment. An episode is also truncated when the team discovers no new cell for as many steps as the map's diameter (the longest shortest path between two reachable cells), so a drone always has time to cross the map |
 | `--reward-mode` / `--reward-alpha` | `grouped` / 0.5 | reward |
 | `--hot-vector` | not set | flag, no value: add `--hot-vector` to enable. Appends the drone's one-hot ID to its observation, so drones can learn different roles (fixes the number of agents) |
@@ -46,7 +46,10 @@ run crash at the end, before the final checkpoint.
 | `--n-envs` | 120 | episodes simulated in parallel. On CPU, ~120 is enough (more barely speeds up). On GPU (`--sampling-device cuda`), the MAPPO global map limits the batch size, which is held twice on the training device: on a 4 GB GPU, use 512 envs × 50 steps (about 3 GB reserved); 768 fits but is tight, 1024 runs out of memory. The replay buffer stays in RAM; run only one training at a time on the GPU |
 | `--frames-per-batch` | 6000 | frames collected per iteration; keep it equal to `--n-envs` × 50 (at least 25 steps per env). `--eval-interval` and `--checkpoint-interval` must be multiples of it |
 | `--sampling-device` | `cpu` | `cuda` runs the env and the collection on GPU; worth it from ~1024 envs |
-| `--eval-interval` | 120 000 | evaluate every N frames (deterministic policy, logged as `eval/coverage_at_episode_end`); must be a multiple of `--frames-per-batch` |
+| `--entropy-coef` | 0 | weight of the entropy bonus in the PPO loss (`--algo mappo` / `ippo` only); > 0 keeps the policy stochastic longer |
+| `--eval-interval` | 120 000 | evaluate every N frames (logged as `eval/coverage_at_episode_end`, the coverage of each env's first episode); must be a multiple of `--frames-per-batch` |
+| `--eval-mode` | `stochastic` | `stochastic` samples the actions from the policy, `greedy` takes the most likely one. Stochastic covers far more on `big_maps` (the greedy policy loops), so it is the one used to pick `best.txt` and stop early |
+| `--eval-repeats` | 4 | episodes per validation map at each evaluation, to reduce the noise of the stochastic evaluation; the evaluation runs `len(eval maps)` × N envs |
 | `--checkpoint-interval` | 0 | save every N frames (multiple of `--frames-per-batch`) |
 | `--checkpoint-method` | `best` | `best`: at each evaluation that beats the best `eval/coverage_at_episode_end` so far, save a checkpoint and point `checkpoints/best.txt` to it. `last`: no `best.txt`, the last checkpoint is used |
 | `--early-stop-window-length` | 5 | number of last validations averaged into `eval/coverage_moving_average` |
