@@ -1,0 +1,253 @@
+experiment,label,maps,mode,family,metric,mean,std,n_runs
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,greedy,bottleneck,final_coverage,86.37954924503963,13.871256679050422,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,greedy,braided_maze,final_coverage,99.1466674208641,0.42904898484463444,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,greedy,comb,final_coverage,70.48672319451967,7.918074313819187,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,greedy,corner_start_deadend,final_coverage,94.66308099031447,2.9735799114639487,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,greedy,deceptive,final_coverage,91.99247058232626,3.8387974093062738,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,greedy,grid_city,final_coverage,96.51813236872356,2.562336361539717,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,greedy,organic,final_coverage,96.36128793160121,1.8791526766582678,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,stochastic,bottleneck,final_coverage,99.54227050145468,0.388448042737267,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,stochastic,braided_maze,final_coverage,99.50666691859563,0.34431888370046193,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,stochastic,comb,final_coverage,98.01035781701405,0.7365299344082915,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,stochastic,corner_start_deadend,final_coverage,97.67494897047678,0.35693554797899946,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,stochastic,deceptive,final_coverage,99.58323309818903,0.23761746173383028,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,stochastic,grid_city,final_coverage,99.57078983386359,0.26552950672188214,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,stochastic,organic,final_coverage,98.31498994429907,0.6414560879392791,5
+ExperienceBasicCommunication,Communication,small_maps,greedy,bottleneck,final_coverage,92.76328466335933,5.583958416460956,5
+ExperienceBasicCommunication,Communication,small_maps,greedy,braided_maze,final_coverage,98.97666732470194,0.7644532440693743,5
+ExperienceBasicCommunication,Communication,small_maps,greedy,comb,final_coverage,95.34915284315746,2.80355417711728,5
+ExperienceBasicCommunication,Communication,small_maps,greedy,corner_start_deadend,final_coverage,98.11740120251974,2.0945979306219193,5
+ExperienceBasicCommunication,Communication,small_maps,greedy,deceptive,final_coverage,98.02374480168025,1.9388061039702449,5
+ExperienceBasicCommunication,Communication,small_maps,greedy,grid_city,final_coverage,99.34997512896857,0.9575863477247109,5
+ExperienceBasicCommunication,Communication,small_maps,greedy,organic,final_coverage,99.09875971078874,0.8692348728500752,5
+ExperienceBasicCommunication,Communication,small_maps,stochastic,bottleneck,final_coverage,99.91964572668076,0.15946159895776696,5
+ExperienceBasicCommunication,Communication,small_maps,stochastic,braided_maze,final_coverage,99.47666704654694,0.2634176368636515,5
+ExperienceBasicCommunication,Communication,small_maps,stochastic,comb,final_coverage,98.70960454146068,1.1405699192234084,5
+ExperienceBasicCommunication,Communication,small_maps,stochastic,corner_start_deadend,final_coverage,98.92392424742381,1.0516228985969787,5
+ExperienceBasicCommunication,Communication,small_maps,stochastic,deceptive,final_coverage,99.60667677720387,0.2767067386578826,5
+ExperienceBasicCommunication,Communication,small_maps,stochastic,grid_city,final_coverage,99.87506206830344,0.1438830959894038,5
+ExperienceBasicCommunication,Communication,small_maps,stochastic,organic,final_coverage,99.17778239647548,0.26995240027514034,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,greedy,bottleneck,final_coverage,94.31578059991202,5.050333071772795,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,greedy,braided_maze,final_coverage,98.97000062465668,0.724990405173606,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,greedy,comb,final_coverage,95.70602655410767,3.358790419027144,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,greedy,corner_start_deadend,final_coverage,98.56181708971661,1.655336601529657,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,greedy,deceptive,final_coverage,98.38795161247253,1.5169347371177389,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,greedy,grid_city,final_coverage,99.43194234371185,0.4929251947356012,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,greedy,organic,final_coverage,99.07946254809697,0.5458813419602141,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,stochastic,bottleneck,final_coverage,99.74267309904099,0.25484117174358895,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,stochastic,braided_maze,final_coverage,99.59333370129266,0.13621865930881272,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,stochastic,comb,final_coverage,98.99406770865123,0.24155144747546445,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,stochastic,corner_start_deadend,final_coverage,99.16342222690582,0.5319438482443478,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,stochastic,deceptive,final_coverage,99.70035143693288,0.27601755047329174,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,stochastic,grid_city,final_coverage,99.90909089644751,0.0829882551590701,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,stochastic,organic,final_coverage,99.10308865706125,0.29857129050158904,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,greedy,bottleneck,final_coverage,94.35144883394241,5.274198990985943,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,greedy,braided_maze,final_coverage,98.95666746298473,0.45637457900267314,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,greedy,comb,final_coverage,93.67015075683594,4.276706590912624,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,greedy,corner_start_deadend,final_coverage,98.81967228651047,1.9503873021257432,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,greedy,deceptive,final_coverage,97.91214841604233,1.4740730930625674,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,greedy,grid_city,final_coverage,99.87506206830344,0.15734202182069146,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,greedy,organic,final_coverage,99.01570139328638,0.651092501354748,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,stochastic,bottleneck,final_coverage,99.86739128828049,0.12344194241933394,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,stochastic,braided_maze,final_coverage,99.60666704177858,0.20466755725373678,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,stochastic,comb,final_coverage,99.15781527757645,0.48131490288308404,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,stochastic,corner_start_deadend,final_coverage,98.96789626280466,0.8554644721960474,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,stochastic,deceptive,final_coverage,99.80512050787608,0.05196527661632173,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,stochastic,grid_city,final_coverage,99.89269743363064,0.04043996922040935,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,stochastic,organic,final_coverage,99.22811619440715,0.3211071841247589,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,greedy,bottleneck,final_coverage,84.34822792808217,7.82688294325434,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,greedy,braided_maze,final_coverage,94.40333398183188,2.4831488818461285,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,greedy,comb,final_coverage,68.31638459364572,8.113822495054103,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,greedy,corner_start_deadend,final_coverage,91.28210433324178,8.151266131376996,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,greedy,deceptive,final_coverage,92.00978966554004,3.7736149470261595,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,greedy,grid_city,final_coverage,84.05613497893015,7.88495676971838,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,greedy,organic,final_coverage,95.30816614627838,1.8879665187773766,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,stochastic,bottleneck,final_coverage,98.61706918478012,1.0098286669835839,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,stochastic,braided_maze,final_coverage,98.46666703621545,1.623311121709592,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,stochastic,comb,final_coverage,90.67109238108,7.708463123524524,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,stochastic,corner_start_deadend,final_coverage,94.98446055253346,4.512336010784534,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,stochastic,deceptive,final_coverage,98.70431745052339,0.8891574462381652,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,stochastic,grid_city,final_coverage,96.87439968188605,2.8295592472765523,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,stochastic,organic,final_coverage,96.52476300795874,1.1680822160011606,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,greedy,bottleneck,final_coverage,96.69774576028188,3.201712060230296,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,greedy,braided_maze,final_coverage,97.6133335630099,4.003512710502601,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,greedy,comb,final_coverage,95.68465155363081,4.461319092181001,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,greedy,corner_start_deadend,final_coverage,98.62218248844148,1.515553427104584,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,greedy,deceptive,final_coverage,97.57560227314632,2.054337495503382,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,greedy,grid_city,final_coverage,99.08643821875253,1.1326189398983988,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,greedy,organic,final_coverage,96.9222972591718,0.6692661778599996,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,stochastic,bottleneck,final_coverage,99.89339770873387,0.09023886752242895,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,stochastic,braided_maze,final_coverage,99.7433335185051,0.18988286045040706,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,stochastic,comb,final_coverage,98.92881341775258,0.6421910443582051,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,stochastic,corner_start_deadend,final_coverage,99.092127819856,0.47736852657026696,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,stochastic,deceptive,final_coverage,99.42931741476059,0.5991477472433376,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,stochastic,grid_city,final_coverage,99.8447590470314,0.13303993705821293,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,stochastic,organic,final_coverage,98.67723200718561,0.3104078550463391,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,greedy,bottleneck,final_coverage,96.70515320698418,3.1402319551906666,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,greedy,braided_maze,final_coverage,98.84000037113825,1.5124300562412503,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,greedy,comb,final_coverage,93.8335217833519,3.7008372035184354,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,greedy,corner_start_deadend,final_coverage,98.4969264070193,1.7499026583092565,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,greedy,deceptive,final_coverage,98.23268087704976,1.6577202877890687,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,greedy,grid_city,final_coverage,99.49900647004446,0.6521713148018738,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,greedy,organic,final_coverage,97.94078729550044,1.4397633133091252,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,stochastic,bottleneck,final_coverage,99.79355871677399,0.3272701203546005,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,stochastic,braided_maze,final_coverage,99.75000023841858,0.184089174725168,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,stochastic,comb,final_coverage,98.98700547218323,0.16449561615948807,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,stochastic,corner_start_deadend,final_coverage,99.10408137242,0.5326822898546277,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,stochastic,deceptive,final_coverage,99.62901614109676,0.1727993513956258,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,stochastic,grid_city,final_coverage,99.79301206270854,0.1244732379191372,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,stochastic,organic,final_coverage,99.0823975801468,0.3449524188558273,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,greedy,bottleneck,final_coverage,96.84162668387094,3.1009116356438273,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,greedy,braided_maze,final_coverage,99.5133337577184,0.4106900894793995,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,greedy,comb,final_coverage,94.30470796426137,4.1344551031217955,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,greedy,corner_start_deadend,final_coverage,99.26152688264847,0.5818106832091197,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,greedy,deceptive,final_coverage,98.4243474205335,1.8264547728476077,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,greedy,grid_city,final_coverage,99.61773475011191,0.5371464681976325,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,greedy,organic,final_coverage,98.0004394451777,1.546988023430972,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,stochastic,bottleneck,final_coverage,99.82665050029755,0.16229866943709775,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,stochastic,braided_maze,final_coverage,99.61666691303253,0.26666656757398655,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,stochastic,comb,final_coverage,99.04670431216559,0.2657449476161834,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,stochastic,corner_start_deadend,final_coverage,99.27066274483998,0.3417736417849085,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,stochastic,deceptive,final_coverage,99.36626517772676,0.3256928778287277,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,stochastic,grid_city,final_coverage,99.8599105477333,0.06457666335614251,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,stochastic,organic,final_coverage,99.08709351221721,0.3472222340773628,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,greedy,bottleneck,final_coverage,93.74758448203406,3.7340446594750625,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,greedy,braided_maze,final_coverage,90.93000056346257,6.355852966312203,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,greedy,comb,final_coverage,74.78248639901479,10.001618567238017,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,greedy,corner_start_deadend,final_coverage,90.75853850444157,5.324696638899782,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,greedy,deceptive,final_coverage,91.61039187510809,5.339600952336346,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,greedy,grid_city,final_coverage,85.53055131435393,9.634347109533504,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,greedy,organic,final_coverage,94.6884580453237,1.7676896421139148,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,stochastic,bottleneck,final_coverage,97.87125587463379,1.1486317214849373,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,stochastic,braided_maze,final_coverage,98.21666693687439,1.216552496560124,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,stochastic,comb,final_coverage,89.86807878812154,4.897662288447271,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,stochastic,corner_start_deadend,final_coverage,93.91991112629572,5.5253343481019375,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,stochastic,deceptive,final_coverage,98.55788167317708,0.5594037024372613,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,stochastic,grid_city,final_coverage,97.34509019056956,2.794262488445467,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,stochastic,organic,final_coverage,96.47149417797725,1.5214574487086077,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,greedy,bottleneck,final_coverage,20.5116069962581,2.4167649689634985,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,greedy,braided_maze,final_coverage,31.416931795577206,6.825237035725637,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,greedy,comb,final_coverage,32.63243314127128,2.83921893331427,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,greedy,corner_start_deadend,final_coverage,47.29912097752094,9.43118897484091,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,greedy,deceptive,final_coverage,32.67887446781,4.095331300722293,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,greedy,grid_city,final_coverage,67.72716251015663,6.697140196832222,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,greedy,organic,final_coverage,45.89059467613697,15.14316356515944,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,stochastic,bottleneck,final_coverage,79.4919670522213,5.067641935626992,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,stochastic,braided_maze,final_coverage,91.86320207516353,5.70057465617972,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,stochastic,comb,final_coverage,87.55876146753629,3.402774852401335,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,stochastic,corner_start_deadend,final_coverage,95.65966922044755,0.9013207830183785,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,stochastic,deceptive,final_coverage,87.50842234492303,5.8442307093140435,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,stochastic,grid_city,final_coverage,94.11040427287419,0.8802522433155581,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,stochastic,organic,final_coverage,92.95475006103516,1.293365716640616,5
+ExperienceBasicCommunication,Communication,big_maps,greedy,bottleneck,final_coverage,31.93384291728337,13.516951066026886,5
+ExperienceBasicCommunication,Communication,big_maps,greedy,braided_maze,final_coverage,37.826412047569946,11.698620120212723,5
+ExperienceBasicCommunication,Communication,big_maps,greedy,comb,final_coverage,42.11176153024038,5.704660544517596,5
+ExperienceBasicCommunication,Communication,big_maps,greedy,corner_start_deadend,final_coverage,64.15643743177255,8.214990735195956,5
+ExperienceBasicCommunication,Communication,big_maps,greedy,deceptive,final_coverage,47.730138729015984,20.78442323062175,5
+ExperienceBasicCommunication,Communication,big_maps,greedy,grid_city,final_coverage,77.1674079398314,6.399438777306789,5
+ExperienceBasicCommunication,Communication,big_maps,greedy,organic,final_coverage,57.34009808301926,7.7035834602599715,5
+ExperienceBasicCommunication,Communication,big_maps,stochastic,bottleneck,final_coverage,83.6485541711251,5.147429792959403,5
+ExperienceBasicCommunication,Communication,big_maps,stochastic,braided_maze,final_coverage,90.44399095575015,3.299535396092359,5
+ExperienceBasicCommunication,Communication,big_maps,stochastic,comb,final_coverage,88.21608499685925,4.9171536445351975,5
+ExperienceBasicCommunication,Communication,big_maps,stochastic,corner_start_deadend,final_coverage,94.52212872107823,3.0859746615392663,5
+ExperienceBasicCommunication,Communication,big_maps,stochastic,deceptive,final_coverage,83.76280766725539,1.7638099289280982,5
+ExperienceBasicCommunication,Communication,big_maps,stochastic,grid_city,final_coverage,95.8122543990612,1.2161758747149731,5
+ExperienceBasicCommunication,Communication,big_maps,stochastic,organic,final_coverage,90.72348575790723,4.9611294920335265,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,greedy,bottleneck,final_coverage,33.5769482254982,15.75687621108732,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,greedy,braided_maze,final_coverage,39.039654190962516,12.42495388644351,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,greedy,comb,final_coverage,43.74449527760347,6.617812231916124,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,greedy,corner_start_deadend,final_coverage,66.81471286714077,9.530864792915704,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,greedy,deceptive,final_coverage,52.10579220950603,20.367934309159217,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,greedy,grid_city,final_coverage,77.6683185622096,3.7087463586867058,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,greedy,organic,final_coverage,57.17374291519324,7.694511768370176,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,stochastic,bottleneck,final_coverage,85.57529748479524,5.244451855755868,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,stochastic,braided_maze,final_coverage,91.116151869297,2.114613075952985,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,stochastic,comb,final_coverage,89.48962721228601,1.074828227829876,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,stochastic,corner_start_deadend,final_coverage,94.79693681001663,2.9844510019362662,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,stochastic,deceptive,final_coverage,84.33349018295606,3.3401703919160823,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,stochastic,grid_city,final_coverage,95.96189590295155,0.9310335624730788,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,stochastic,organic,final_coverage,90.4443639020125,5.195350868786967,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,greedy,bottleneck,final_coverage,32.39267752567927,12.351325877502921,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,greedy,braided_maze,final_coverage,37.39214923108617,12.64876909066652,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,greedy,comb,final_coverage,43.964263588190086,4.072566867641938,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,greedy,corner_start_deadend,final_coverage,64.49357049167156,11.571255403498263,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,greedy,deceptive,final_coverage,50.451102266709015,19.294603249983926,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,greedy,grid_city,final_coverage,80.53211757540704,1.685922827140233,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,greedy,organic,final_coverage,56.568293387691185,7.373837202007018,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,stochastic,bottleneck,final_coverage,85.15717510382335,4.574877325813274,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,stochastic,braided_maze,final_coverage,92.23939042290053,3.2471156754682484,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,stochastic,comb,final_coverage,89.43372766176859,1.9208772195924182,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,stochastic,corner_start_deadend,final_coverage,94.93583538134892,4.111127092063655,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,stochastic,deceptive,final_coverage,83.86790566643079,1.5968794996952271,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,stochastic,grid_city,final_coverage,96.25478082895279,1.0598565422339037,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,stochastic,organic,final_coverage,90.53054164846739,4.8986382323771815,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,greedy,bottleneck,final_coverage,17.796155651410423,4.105009779889287,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,greedy,braided_maze,final_coverage,19.48280040236811,3.401832933086737,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,greedy,comb,final_coverage,28.656634767850242,4.793872110181476,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,greedy,corner_start_deadend,final_coverage,49.529291381438576,14.257942621119573,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,greedy,deceptive,final_coverage,22.7666586736838,9.670491290508004,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,greedy,grid_city,final_coverage,65.376238082846,16.41007476468336,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,greedy,organic,final_coverage,50.477711632847786,8.318429648392417,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,stochastic,bottleneck,final_coverage,80.22553240011135,5.553038844292626,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,stochastic,braided_maze,final_coverage,89.12514524658522,3.2365653790324274,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,stochastic,comb,final_coverage,79.43665584921837,5.825497244687821,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,stochastic,corner_start_deadend,final_coverage,92.0753290951252,4.728783664010575,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,stochastic,deceptive,final_coverage,81.28056561946867,3.7676046349598225,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,stochastic,grid_city,final_coverage,93.8853146483501,3.2221059545970925,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,stochastic,organic,final_coverage,88.42206072807312,5.64485919961078,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,greedy,bottleneck,final_coverage,33.37832116583983,10.521271677622101,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,greedy,braided_maze,final_coverage,42.285800122345485,10.128965476661495,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,greedy,comb,final_coverage,60.76316877206167,19.440684002459914,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,greedy,corner_start_deadend,final_coverage,56.37185406684875,11.216244544920215,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,greedy,deceptive,final_coverage,43.97563616434733,13.459800509968531,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,greedy,grid_city,final_coverage,66.40376374622187,16.995396249219773,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,greedy,organic,final_coverage,55.0030150761207,7.5398298232123,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,stochastic,bottleneck,final_coverage,82.25114986300468,7.596559207740657,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,stochastic,braided_maze,final_coverage,91.00583948691686,3.597257087882165,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,stochastic,comb,final_coverage,88.50208302338919,10.085905952092222,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,stochastic,corner_start_deadend,final_coverage,92.49697391192117,2.9557451236671333,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,stochastic,deceptive,final_coverage,82.12617427110672,5.778265417498668,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,stochastic,grid_city,final_coverage,93.43495599428813,4.084281751010073,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,stochastic,organic,final_coverage,89.78137649099033,5.561266412218531,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,greedy,bottleneck,final_coverage,34.997680823008224,7.908498743075389,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,greedy,braided_maze,final_coverage,42.05068503506482,10.582410204230364,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,greedy,comb,final_coverage,65.3859892860055,25.522778243442506,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,greedy,corner_start_deadend,final_coverage,56.47042144834995,10.841476795614835,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,greedy,deceptive,final_coverage,45.24960924188296,13.695048843429753,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,greedy,grid_city,final_coverage,66.0306263466676,17.086881138998645,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,greedy,organic,final_coverage,54.71651528775692,6.201717941003155,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,stochastic,bottleneck,final_coverage,80.7240418791771,5.287290639072921,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,stochastic,braided_maze,final_coverage,91.9187225898107,3.140120971357035,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,stochastic,comb,final_coverage,87.57424491643906,10.199297317919433,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,stochastic,corner_start_deadend,final_coverage,92.09252889951071,3.803261867653182,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,stochastic,deceptive,final_coverage,82.437657336394,4.158633231787922,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,stochastic,grid_city,final_coverage,93.29823700586954,4.375107431105971,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,stochastic,organic,final_coverage,88.68497509757678,6.278601969207934,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,greedy,bottleneck,final_coverage,35.27220797538757,8.114214648832402,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,greedy,braided_maze,final_coverage,42.362661912416414,11.024526699993913,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,greedy,comb,final_coverage,68.03255675236383,28.103966283235675,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,greedy,corner_start_deadend,final_coverage,58.11285386979581,12.654689498736193,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,greedy,deceptive,final_coverage,43.775003900130585,13.66243265768994,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,greedy,grid_city,final_coverage,64.85022819538912,18.868231246076668,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,greedy,organic,final_coverage,54.85590113699437,5.883166497916046,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,stochastic,bottleneck,final_coverage,80.04445646703242,6.172073421561064,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,stochastic,braided_maze,final_coverage,91.71937201420465,5.571392039381424,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,stochastic,comb,final_coverage,87.73283027609189,9.785823856378565,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,stochastic,corner_start_deadend,final_coverage,92.37700568636258,3.515903555584215,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,stochastic,deceptive,final_coverage,82.88280249635379,5.590964140588414,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,stochastic,grid_city,final_coverage,92.89489990472794,4.453108528909094,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,stochastic,organic,final_coverage,88.96272071202598,5.767642381560772,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,greedy,bottleneck,final_coverage,19.665309549619757,7.7683020817782005,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,greedy,braided_maze,final_coverage,23.38902354737123,7.4925945771625715,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,greedy,comb,final_coverage,50.84806369245053,29.246772933810718,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,greedy,corner_start_deadend,final_coverage,41.955533077319465,14.304533911761098,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,greedy,deceptive,final_coverage,32.407358149687454,12.810514344114923,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,greedy,grid_city,final_coverage,57.27304096519947,10.386721812649558,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,greedy,organic,final_coverage,49.22635146478811,6.212402134656676,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,stochastic,bottleneck,final_coverage,77.43187668919563,7.320385833474191,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,stochastic,braided_maze,final_coverage,87.95891691992679,8.195793346509301,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,stochastic,comb,final_coverage,67.27001524716616,17.901538052789178,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,stochastic,corner_start_deadend,final_coverage,88.20566588143508,4.388010508093507,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,stochastic,deceptive,final_coverage,79.89754491175216,5.889382082256941,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,stochastic,grid_city,final_coverage,89.99034684151411,8.106503971494863,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,stochastic,organic,final_coverage,85.54067762196065,6.112480445294284,5

@@ -1,0 +1,53 @@
+question: "Le contenu des messages appris sert-il, ou seulement la présence des drones qu'ils signalent ?"
+
+experiments:
+  names:
+    - {name: ExperienceClassiqueMLPMixte, label: "Sans communication"}
+    - {name: ExperienceBasicCommunication, label: "Communication"}
+    - {name: ExperienceBasicCommunication@shuffle, label: "Communication, messages permutés"}
+    - {name: ExperienceBasicCommunication@constant, label: "Communication, message constant"}
+    - {name: ExperienceBasicCommunication@zero, label: "Communication, silence"}
+    - {name: ExperienceCommunicationDiagonal, label: "Communication + diagonales"}
+    - {name: ExperienceCommunicationDiagonal@shuffle, label: "Communication + diagonales, messages permutés"}
+    - {name: ExperienceCommunicationDiagonal@constant, label: "Communication + diagonales, message constant"}
+    - {name: ExperienceCommunicationDiagonal@zero, label: "Communication + diagonales, silence"}
+
+maps: [small_maps, big_maps]
+modes: [greedy, stochastic]
+
+defaults:
+  size: [3.4, 2.8]
+  labels:
+    ExperienceClassiqueMLPMixte: "No comm."
+    ExperienceBasicCommunication: "Comm."
+    ExperienceBasicCommunication@shuffle: "Shuffled"
+    ExperienceBasicCommunication@constant: "Constant"
+    ExperienceBasicCommunication@zero: "Silenced"
+    ExperienceCommunicationDiagonal: "Comm."
+    ExperienceCommunicationDiagonal@shuffle: "Shuffled"
+    ExperienceCommunicationDiagonal@constant: "Constant"
+    ExperienceCommunicationDiagonal@zero: "Silenced"
+
+figures:
+  - name: message_ablation
+    kind: bars
+    metric: final_coverage
+    baselines: false
+    order: [ExperienceClassiqueMLPMixte, ExperienceBasicCommunication, ExperienceBasicCommunication@shuffle,
+            ExperienceBasicCommunication@constant, ExperienceBasicCommunication@zero]
+    ylim: {small_maps: [60, 100], big_maps: [0, 100]}
+
+  - name: message_ablation_diagonal
+    kind: bars
+    metric: final_coverage
+    baselines: false
+    order: [ExperienceClassiqueMLPMixte, ExperienceCommunicationDiagonal, ExperienceCommunicationDiagonal@shuffle,
+            ExperienceCommunicationDiagonal@constant, ExperienceCommunicationDiagonal@zero]
+    ylim: {small_maps: [60, 100], big_maps: [0, 100]}
+
+tables:
+  - name: overview
+    metrics: [final_coverage, solved_rate, reached_90_rate, steps_to_90]
+  - name: final_coverage_by_family
+    metrics: [final_coverage]
+    by: family

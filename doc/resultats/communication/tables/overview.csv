@@ -1,0 +1,145 @@
+experiment,label,maps,mode,metric,mean,std,n_runs
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,greedy,final_coverage,90.79255881905554,1.1331479077672184,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,greedy,solved_rate,39.476190476190474,4.407656706428412,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,greedy,reached_90_rate,74.0952380952381,2.804070575321388,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,greedy,steps_to_90,63.18904554285933,3.135439793663847,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,greedy,final_coverage,39.73667493781874,1.778361271940724,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,greedy,solved_rate,0.0,0.0,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,greedy,reached_90_rate,1.1428571428571428,0.8316309141225229,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,greedy,steps_to_90,1009.8666666666668,438.95795799699187,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,stochastic,final_coverage,98.88617958341325,0.21406640915379413,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,stochastic,solved_rate,76.85714285714285,2.4651769724847243,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,stochastic,reached_90_rate,97.71428571428572,1.3944333775567874,5
+ExperienceClassiqueMLPMixte,Sans communication,small_maps,stochastic,steps_to_90,57.45567589635323,1.6631998095610818,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,stochastic,final_coverage,89.87816807060014,2.436774115293914,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,stochastic,solved_rate,14.285714285714285,5.358465445203285,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,stochastic,reached_90_rate,70.66666666666667,5.63285229198412,5
+ExperienceClassiqueMLPMixte,Sans communication,big_maps,stochastic,steps_to_90,1261.31570235168,90.24431454823765,5
+ExperienceBasicCommunication,Communication,small_maps,greedy,final_coverage,97.38271223931086,1.717823655575508,5
+ExperienceBasicCommunication,Communication,small_maps,greedy,solved_rate,66.0,15.008878702597908,5
+ExperienceBasicCommunication,Communication,small_maps,greedy,reached_90_rate,91.33333333333333,6.638119150056,5
+ExperienceBasicCommunication,Communication,small_maps,greedy,steps_to_90,53.37374090195518,1.8761274476581093,5
+ExperienceBasicCommunication,Communication,big_maps,greedy,final_coverage,51.18087123981899,6.392012388585494,5
+ExperienceBasicCommunication,Communication,big_maps,greedy,solved_rate,0.0,0.0,5
+ExperienceBasicCommunication,Communication,big_maps,greedy,reached_90_rate,6.3809523809523805,2.255001998581253,5
+ExperienceBasicCommunication,Communication,big_maps,greedy,steps_to_90,950.8181124781652,55.19058079888584,5
+ExperienceBasicCommunication,Communication,small_maps,stochastic,final_coverage,99.38419468629928,0.4052235504009555,5
+ExperienceBasicCommunication,Communication,small_maps,stochastic,solved_rate,83.33333333333334,8.702698515474792,5
+ExperienceBasicCommunication,Communication,small_maps,stochastic,reached_90_rate,99.14285714285714,0.5481364015819665,5
+ExperienceBasicCommunication,Communication,small_maps,stochastic,steps_to_90,51.780906247556494,1.096391745315665,5
+ExperienceBasicCommunication,Communication,big_maps,stochastic,final_coverage,89.5899009527195,3.0417380228901596,5
+ExperienceBasicCommunication,Communication,big_maps,stochastic,solved_rate,9.333333333333332,4.196829599210249,5
+ExperienceBasicCommunication,Communication,big_maps,stochastic,reached_90_rate,69.52380952380952,9.304011277419002,5
+ExperienceBasicCommunication,Communication,big_maps,stochastic,steps_to_90,1232.3957425478754,65.24047791997657,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,greedy,final_coverage,97.77899733895347,1.5415581388841415,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,greedy,solved_rate,69.28571428571428,10.573144433892626,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,greedy,steps_to_90,nan,nan,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,greedy,final_coverage,52.87480917830199,7.894534959284663,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,greedy,solved_rate,0.0,0.0,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,greedy,steps_to_90,nan,nan,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,stochastic,final_coverage,99.45800396090462,0.15161008220551053,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,stochastic,solved_rate,84.0952380952381,3.6437129402478665,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",small_maps,stochastic,steps_to_90,nan,nan,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,stochastic,final_coverage,90.2453947663307,1.7937276103754638,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,stochastic,solved_rate,8.523809523809526,3.2050130800883516,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@shuffle,"Communication, messages permutés",big_maps,stochastic,steps_to_90,nan,nan,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,greedy,final_coverage,97.51440731684366,1.5180611973601974,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,greedy,solved_rate,65.95238095238096,13.815680072765723,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,greedy,steps_to_90,nan,nan,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,greedy,final_coverage,52.256310580919184,6.5171974583416485,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,greedy,solved_rate,0.0,0.0,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,greedy,steps_to_90,nan,nan,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,stochastic,final_coverage,99.50367200090773,0.1561883240345063,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,stochastic,solved_rate,84.00000000000001,8.118663585387594,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@constant,"Communication, message constant",small_maps,stochastic,steps_to_90,nan,nan,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,stochastic,final_coverage,90.34562238767035,2.3093164583577095,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,stochastic,solved_rate,10.238095238095237,4.079009928336146,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@constant,"Communication, message constant",big_maps,stochastic,steps_to_90,nan,nan,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,greedy,final_coverage,87.10344880393575,2.1017344998939733,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,greedy,solved_rate,20.333333333333336,18.736748907886565,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,greedy,steps_to_90,nan,nan,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,greedy,final_coverage,36.29792722749213,5.021166641826118,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,greedy,solved_rate,0.0,0.0,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,greedy,steps_to_90,nan,nan,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,stochastic,final_coverage,96.40610989928244,1.9907875467146556,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,stochastic,solved_rate,63.714285714285715,10.468882732600186,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@zero,"Communication, silence",small_maps,stochastic,steps_to_90,nan,nan,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,stochastic,final_coverage,86.35008622670458,3.471957931518197,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,stochastic,solved_rate,7.095238095238096,3.533127962199914,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceBasicCommunication@zero,"Communication, silence",big_maps,stochastic,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,greedy,final_coverage,97.45746444520498,1.3860826741178378,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,greedy,solved_rate,62.904761904761905,9.95938463980723,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,greedy,reached_90_rate,93.42857142857144,5.420524528844093,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,greedy,steps_to_90,53.33238405215404,2.744221230647717,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,greedy,final_coverage,51.16879415911224,2.311152471062671,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,greedy,solved_rate,1.4285714285714286,3.1943828249996997,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,greedy,reached_90_rate,9.047619047619047,2.525381361380527,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,greedy,steps_to_90,772.9296296296296,264.60897194076784,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,stochastic,final_coverage,99.37271156197502,0.11699071435006034,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,stochastic,solved_rate,82.95238095238095,2.5951288749407175,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,stochastic,reached_90_rate,98.66666666666667,0.8683134537528763,5
+ExperienceCommunicationDiagonal,Communication + diagonales,small_maps,stochastic,steps_to_90,52.15197956577266,1.4648076505748733,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,stochastic,final_coverage,88.51407900594529,3.048063999211905,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,stochastic,solved_rate,8.476190476190478,4.098420690240939,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,stochastic,reached_90_rate,65.28571428571428,7.331632455812291,5
+ExperienceCommunicationDiagonal,Communication + diagonales,big_maps,stochastic,steps_to_90,1269.0883207031795,117.9251290889207,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,greedy,final_coverage,97.64972520158403,0.9022515009965717,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,greedy,solved_rate,63.47619047619049,10.485115246069356,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,greedy,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,greedy,final_coverage,52.12878963839085,1.8605720241740236,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,greedy,solved_rate,1.4761904761904763,3.169440246151188,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,greedy,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,stochastic,final_coverage,99.44843879767825,0.0839662602921838,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,stochastic,solved_rate,83.42857142857142,2.402285382024655,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",small_maps,stochastic,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,stochastic,final_coverage,88.10434396068254,2.6858962012697547,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,stochastic,solved_rate,8.714285714285714,3.3906634512224567,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@shuffle,"Communication + diagonales, messages permutés",big_maps,stochastic,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,greedy,final_coverage,97.99481670061748,0.6770807638139681,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,greedy,solved_rate,66.23809523809524,9.967919062213488,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,greedy,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,greedy,final_coverage,52.465916248925396,2.1398567022174504,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,greedy,solved_rate,1.4285714285714286,3.1943828249996997,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,greedy,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,stochastic,final_coverage,99.43913624400183,0.10113936777749635,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,stochastic,solved_rate,83.3809523809524,3.1016417275204002,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",small_maps,stochastic,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,stochastic,final_coverage,88.08772679382845,2.9060529270892266,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,stochastic,solved_rate,7.857142857142857,2.935435239509037,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@constant,"Communication + diagonales, message constant",big_maps,stochastic,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,greedy,final_coverage,88.86400159767696,3.403440026926173,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,greedy,solved_rate,19.42857142857143,12.00033068327438,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,greedy,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,greedy,final_coverage,39.25209720663372,5.702690400448991,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,greedy,solved_rate,0.0,0.0,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,greedy,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,greedy,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,stochastic,final_coverage,96.03576839537847,2.0757735080379094,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,stochastic,solved_rate,57.0952380952381,10.064136727636527,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",small_maps,stochastic,steps_to_90,nan,nan,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,stochastic,final_coverage,82.32786344470723,5.84833662483644,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,stochastic,solved_rate,4.904761904761905,2.567678040865317,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,stochastic,reached_90_rate,nan,nan,5
+ExperienceCommunicationDiagonal@zero,"Communication + diagonales, silence",big_maps,stochastic,steps_to_90,nan,nan,5
