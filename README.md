@@ -48,6 +48,9 @@ run crash at the end, before the final checkpoint.
 | `--sampling-device` | `cpu` | `cuda` runs the env and the collection on GPU; worth it from ~1024 envs |
 | `--eval-interval` | 120 000 | evaluate every N frames (deterministic policy, logged as `eval/coverage_at_episode_end`); must be a multiple of `--frames-per-batch` |
 | `--checkpoint-interval` | 0 | save every N frames (multiple of `--frames-per-batch`) |
+| `--checkpoint-method` | `best` | `best`: at each evaluation that beats the best `eval/coverage_at_episode_end` so far, save a checkpoint and point `checkpoints/best.txt` to it. `last`: no `best.txt`, the last checkpoint is used |
+| `--early-stop-window-length` | 5 | number of last validations averaged into `eval/coverage_moving_average` |
+| `--early-stop-in-number-of-validation` | 0 | stop the run when the moving average has not increased for N validations (0: never stop early); 8 is a good value at `--eval-interval 204800` |
 | `--seed` | 0 | one or more seeds; one run per seed, named `..._seed<N>` |
 | `--experiment` | empty | subfolder of `runs/` to save the run in, e.g. `Experience1` |
 | `--loggers` | `csv tensorboard` | also `wandb` (needs `pip install wandb` + `wandb login`) |

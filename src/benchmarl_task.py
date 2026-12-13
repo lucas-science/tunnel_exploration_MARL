@@ -102,7 +102,31 @@ def unwrap(env: EnvBase) -> TunnelEnv:
     return env
 
 
+class EarlyStop(BaseException):
+    pass
+
+
 class TunnelExperiment(Experiment):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        self.best_coverage = float("-inf")
+        self.coverage_history: list[float] = []
+        self.best_average = float("-inf")
+        self.best_average_validation = 0
+        super().__init__(*args, **kwargs)
+
+    def run(self) -> None:
+        try:
+            super().run()
+        except EarlyStop:
+            print(
+                f"Early stop at {self.total_frames} frames: moving average "
+                f"{self.best_average:.4f} not beaten since validation "
+                f"{self.best_average_validation}"
+            )
+            self.logger.commit()
+            self._save_experiment()
+            self.close()
+
     def _setup_task(self) -> None:
         super()._setup_task()
         eval_maps = self.task.config.get("eval_maps")
@@ -125,11 +149,36 @@ class TunnelExperiment(Experiment):
             r.get(("next", GROUP, "info", "coverage"))[-1].float().mean()
             for r in rollouts
         ]
+        mean_coverage = sum(coverage).item() / len(coverage)
+        window = getattr(self.config, "early_stop_window_length", 1)
+        self.coverage_history.append(mean_coverage)
+        recent = self.coverage_history[-window:]
+        average = sum(recent) / len(recent)
         self.logger.log(
-            {"eval/coverage_at_episode_end": sum(coverage).item() / len(coverage)},
+            {
+                "eval/coverage_at_episode_end": mean_coverage,
+                "eval/coverage_moving_average": average,
+            },
             step=self.n_iters_performed,
         )
+        if getattr(self.config, "checkpoint_method", "last") == "best":
+            self._save_if_best(mean_coverage)
         super()._on_evaluation_end(rollouts)
+        validation = len(self.coverage_history) - 1
+        if average > self.best_average:
+            self.best_average = average
+            self.best_average_validation = validation
+        patience = getattr(self.config, "early_stop_in_number_of_validation", 0)
+        if patience and validation - self.best_average_validation >= patience:
+            raise EarlyStop
+
+    def _save_if_best(self, coverage: float) -> None:
+        if coverage <= self.best_coverage:
+            return
+        self.best_coverage = coverage
+        self._save_experiment()
+        folder = self.folder_name / "checkpoints"
+        (folder / "best.txt").write_text(f"checkpoint_{self.total_frames}.pt\n")
 
 
 class SpeakerTrainer(Callback):

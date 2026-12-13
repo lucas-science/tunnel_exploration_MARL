@@ -61,6 +61,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--epochs", type=int, default=15)
     parser.add_argument("--eval-interval", type=int, default=120_000)
     parser.add_argument("--checkpoint-interval", type=int, default=0)
+    parser.add_argument("--checkpoint-method", default="best", choices=["best", "last"])
+    parser.add_argument("--early-stop-window-length", type=int, default=5)
+    parser.add_argument("--early-stop-in-number-of-validation", type=int, default=0)
     parser.add_argument("--seed", type=int, nargs="+", default=[0])
     parser.add_argument("--experiment", default="", help="sous-dossier de runs/")
     parser.add_argument("--loggers", nargs="*", default=["csv", "tensorboard"])
@@ -74,6 +77,8 @@ def parse_args() -> argparse.Namespace:
             f"--frames-per-batch ({args.frames_per_batch}) must be a multiple of "
             f"--n-envs ({args.n_envs}), e.g. {args.n_envs * 50}"
         )
+    if args.early_stop_window_length < 1:
+        parser.error("--early-stop-window-length must be at least 1")
     for name in ("eval_interval", "checkpoint_interval"):
         if getattr(args, name) % args.frames_per_batch:
             parser.error(
@@ -123,6 +128,9 @@ def build_experiment(args: argparse.Namespace, seed: int) -> TunnelExperiment:
     config.loggers = args.loggers
     config.checkpoint_interval = args.checkpoint_interval
     config.checkpoint_at_end = True
+    config.checkpoint_method = args.checkpoint_method
+    config.early_stop_window_length = args.early_stop_window_length
+    config.early_stop_in_number_of_validation = args.early_stop_in_number_of_validation
     config.keep_checkpoints_num = None
     config.exclude_buffer_from_checkpoint = True
     save_folder = RUNS_DIR / args.experiment
