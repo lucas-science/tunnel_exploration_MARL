@@ -14,7 +14,7 @@ from src.evaluation.observers import Recorder
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("target", help=f"dossier d'un run ou algorithme : {', '.join(ALGORITHMS)}")
-    parser.add_argument("--map", default="small_maps/val/val_001_grid_city.csv")
+    parser.add_argument("--map", default="big_maps/val/val_026_grid_city.csv")
     parser.add_argument("--mode", help="greedy ou stochastic pour une politique")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--n-agents", type=int, default=4)

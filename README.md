@@ -6,7 +6,7 @@ The environment is a vectorised TorchRL env: it simulates many episodes at once.
 
 ## Maps
 
-Two map sets, `envs/small_maps/` (every map 15×15, used for training by default) and `envs/big_maps/` (every map 50×50), with the same families and the same splits:
+Two map sets, `envs/small_maps/` (every map 15×15, used by the first experiments) and `envs/big_maps/` (every map 50×50, used for training and evaluation by default), with the same families and the same splits:
 
 | Folder | Maps (small / big) | Usage |
 | --- | --- | --- |
@@ -34,8 +34,8 @@ run crash at the end, before the final checkpoint.
 | --- | --- | --- |
 | `--algo` | `mappo` | `mappo`, `ippo`, `qmix`, `vdn`, `iql` |
 | `--model` | `mlp` | `mlp`, or `gru` (memory, slower) |
-| `--maps` | `train` | maps or folders, relative to `envs/`, uniformly picked during training |
-| `--eval-maps` | `val` | maps or folders used by the evaluation; each map is played once per evaluation. Empty (`--eval-maps`) to evaluate on the training maps |
+| `--maps` | `big_maps/train` | maps or folders, relative to `envs/`, uniformly picked during training |
+| `--eval-maps` | `big_maps/val` | maps or folders used by the evaluation; each map is played once per evaluation. Empty (`--eval-maps`) to evaluate on the training maps |
 | `--n-agents` / `--view-range` / `--max-steps` | 4 / 3 / 500 | environment. An episode is also truncated when the team discovers no new cell for as many steps as the map's diameter (the longest shortest path between two reachable cells), so a drone always has time to cross the map |
 | `--reward-mode` / `--reward-alpha` | `grouped` / 0.5 | reward |
 | `--hot-vector` | not set | flag, no value: add `--hot-vector` to enable. Appends the drone's one-hot ID to its observation, so drones can learn different roles (fixes the number of agents) |
@@ -77,21 +77,22 @@ python -m evaluate runs/<Experience>
 
 | Option | Default | |
 | --- | --- | --- |
-| `--maps` | `small_maps/val big_maps/val` | maps or folders, relative to `envs/`. Use `test` maps only for the final evaluation |
+| `--maps` | `big_maps/val` | maps or folders, relative to `envs/`. Use `test` maps only for the final evaluation |
 | `--episodes` | 30 | episodes per map and per run |
 | `--patience` | 2 | an episode stops after `patience` × map diameter steps without discovering a cell |
 | `--max-steps` | 10000 | safety cap on the episode length |
 | `--seed` | 0 | the same seed for every run, so all runs start from the same initial headings |
 | `--fps` | 5 | video frame rate |
 | `--skip-video-gen` | off | skip the videos. Otherwise they are written for the first run only (seed 0) |
-| `--video-maps` | `small_maps` | map sets that get videos (one per family and mode) |
+| `--video-maps` | `big_maps` | map sets that get videos (one per family and mode) |
 | `--no-signal` | off | do not draw the signal in the videos. Otherwise, for runs trained with `--communication`, each drone's signal area is drawn in its colour, more opaque as its message is higher, with the message value next to the drone |
 | `--video-max-frames` | 500 | frames per video at most. Longer episodes are evenly subsampled (trails and coverage curve stay complete) |
 | `--device` | `cuda` if available | device of the environment and the policy. On `cuda`, each (run, mode, map set) is a single batch; on `cpu`, it is split into chunks of maps. Results only match between evaluations with the same device and `--workers` |
 | `--workers` | 8 on cpu, 3 on cuda | upper bound on the parallel processes; fewer run at once when the memory measured for each task does not fit the budget. On `cpu`, each (run, mode, map set) is split into chunks of maps so that a single run or a baseline also uses every worker; the videos are rendered in the same pool |
 | `--memory-fraction` | 0.7 | share of the memory available at launch that the evaluation may use. Tasks start only while their measured memory fits in it |
 | `--select-checkpoint` | off | pick the best checkpoint of each run instead of evaluating (see above) |
-| `--output` | `evaluation` | results subfolder, e.g. `evaluation_test` for `--maps small_maps/test big_maps/test` |
+| `--output` | `evaluation` | results subfolder, e.g. `evaluation_test` for `--maps big_maps/test` |
+| `--message-ablation` | `none` | runs trained with `--communication` only: one or more of `none`, `shuffle` (messages permuted at random across drones and episodes at each step), `constant` (every drone sends the mean message of the step), `zero` (silence, the received signals are all 0). Each mode other than `none` writes to `<output>_message_<mode>` |
 
 Each run is played in two modes, `greedy` (most likely action) and `stochastic`
 (sampled action). An episode ends when every reachable cell is explored, or when no new cell is found for
@@ -114,6 +115,14 @@ Results are split by map set (`small_maps`, `big_maps`: the first folder of the 
 
 Each run is first averaged per map, then over the maps of a group. Tables show the mean ± standard deviation over runs (`summary.csv` also keeps the Student 95 % CI).
 With a single run (an experiment folder holding one run, or a run folder), the std and CI are left empty.
+
+To check what the messages carry, compare the ablations on the same episodes:
+
+```bash
+python -m evaluate runs/<Experience> --skip-video-gen --message-ablation none shuffle constant zero
+```
+
+The signal received from a direction gives two things: whether a drone is in that direction within `--communication-range` tunnel cells, and that drone's message. `none` − `shuffle` measures what the message content brings. `shuffle` − `zero` measures what the presence of a drone brings. In a synthesis, `<Experience>@<mode>` reads `evaluation_message_<mode>/` (see `doc/resultats/communication/`).
 
 
 
@@ -150,8 +159,8 @@ To add an algorithm, subclass `src.algo.base.Algorithm`: `reset()` initialises i
 ## Finer analyses
 
 ```bash
-python -m analyze actions_by_situation runs/<experiment>               # small_maps/val + big_maps/val
-python -m analyze actions_by_situation tremaux --maps small_maps/val # a baseline
+python -m analyze actions_by_situation runs/<experiment>               # big_maps/val
+python -m analyze actions_by_situation tremaux --maps big_maps/val   # a baseline
 python -m analyze policy_probe runs/<experiment>                # no episode, a few seconds
 ```
 
@@ -176,7 +185,7 @@ A synthesis compares several evaluated experiments. It is described by `doc/resu
 ## Watch an episode
 
 ```bash
-python -m play runs/<experiment>/<run> --mode stochastic --map small_maps/val/val_001_grid_city.csv
+python -m play runs/<experiment>/<run> --mode stochastic --map big_maps/val/val_026_grid_city.csv
 python -m play tremaux --n-agents 4 --save tremaux.mp4
 ```
 

@@ -8,6 +8,7 @@ from src.tunnel_map import map_set
 
 RUNS_DIR = Path(__file__).resolve().parents[2] / "runs"
 BASELINE_PREFIX = "Baseline_"
+ABLATION_SEPARATOR = "@"
 TASK_DEFAULTS = {
     "hot_vector": False,
     "diagonal_view": False,
@@ -32,11 +33,16 @@ class Experiment:
 
     @property
     def folder(self) -> Path:
-        return RUNS_DIR / self.name
+        return RUNS_DIR / self.name.partition(ABLATION_SEPARATOR)[0]
 
     @property
     def evaluated(self) -> bool:
-        return (self.folder / "evaluation" / "summary.csv").exists()
+        return (evaluation_folder(self.name) / "summary.csv").exists()
+
+
+def evaluation_folder(name: str) -> Path:
+    base, _, ablation = name.partition(ABLATION_SEPARATOR)
+    return RUNS_DIR / base / (f"evaluation_message_{ablation}" if ablation else "evaluation")
 
 
 def run_params(run: Path) -> dict:
@@ -65,6 +71,12 @@ def run_params(run: Path) -> dict:
 
 
 def load_experiment(name: str) -> Experiment:
+    base, _, ablation = name.partition(ABLATION_SEPARATOR)
+    if ablation:
+        experiment = load_experiment(base)
+        if not experiment.params.get("communication"):
+            raise CatalogError(f"{name} : {base} n'a pas de communication")
+        return Experiment(name, experiment.kind, {**experiment.params, "message_ablation": ablation}, experiment.runs)
     folder = RUNS_DIR / name
     if not folder.is_dir():
         raise CatalogError(f"{name} n'existe pas dans runs/")

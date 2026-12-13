@@ -13,7 +13,7 @@ RUNS_DIR = Path(__file__).parents[2] / "runs"
 
 def add_episode_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("target", help=f"dossier d'expérience ou d'un run, ou algorithme : {', '.join(ALGORITHMS)}")
-    parser.add_argument("--maps", nargs="+", default=["small_maps/val", "big_maps/val"])
+    parser.add_argument("--maps", nargs="+", default=["big_maps/val"])
     parser.add_argument("--episodes", type=int, default=30)
     parser.add_argument("--max-steps", type=int, default=10000, help="plafond de sécurité")
     parser.add_argument("--patience", type=float, default=2.0,

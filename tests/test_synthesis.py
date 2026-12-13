@@ -76,6 +76,15 @@ def test_score_reads_the_summary(fake_runs):
     assert np.isnan(metrics.score("Baseline_random", "small_maps", "baseline", "final_coverage").std)
 
 
+def test_message_ablation_reads_its_own_evaluation(fake_runs):
+    folder = fake_runs / "ExpA" / "evaluation_message_shuffle"
+    folder.mkdir()
+    (folder / "summary.csv").write_text(SUMMARY.replace("0.8,0.05", "0.7,0.05"), encoding="utf-8")
+    assert metrics.score("ExpA@shuffle", "small_maps", "stochastic", "final_coverage").mean == pytest.approx(70)
+    with pytest.raises(DataError, match="python -m evaluate runs/ExpA --skip-video-gen --message-ablation zero"):
+        metrics.score("ExpA@zero", "small_maps", "greedy", "final_coverage")
+
+
 def test_unknown_yaml_key_is_refused(fake_runs, tmp_path):
     folder = write_spec(tmp_path / "s", """
 experiments: [ExpA, ExpB]

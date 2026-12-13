@@ -6,7 +6,7 @@ from tensordict import TensorDict, TensorDictBase
 from torch import nn
 from torchrl.envs.utils import check_env_specs
 
-from src.simulation.communication import signal_reach, signal_routing
+from src.simulation.communication import ablate, signal_reach, signal_routing
 from src.tunnel_env import GROUP, TunnelEnv
 from src.tunnel_map import TunnelMap
 
@@ -200,3 +200,24 @@ def test_signal_snapshot(tmp_path):
     messages, reach = env.signal_snapshot()
     assert messages.shape == (2,)
     assert reach.shape == (2, *tunnel_map.walls.shape)
+
+
+def test_ablations():
+    messages = torch.tensor([[0.1, 0.2], [0.3, 0.6]])
+    rng = torch.Generator().manual_seed(0)
+    assert torch.equal(ablate(messages, "none", rng), messages)
+    assert ablate(messages, "zero", rng).sum() == 0
+    assert ablate(messages, "constant", rng).flatten().tolist() == pytest.approx([0.3] * 4)
+    shuffled = ablate(messages, "shuffle", rng)
+    assert shuffled.shape == messages.shape
+    assert sorted(shuffled.flatten().tolist()) == sorted(messages.flatten().tolist())
+
+
+def test_zero_ablation_silences_signals(tmp_path):
+    env = make_env(load(tmp_path, CORRIDOR_CSV))
+    env.comm.speaker = ConstantSpeaker(0.7)
+    env.comm.ablation = "zero"
+    place(env, [(1, 1), (1, 3)], [EAST, WEST])
+    stay(env)
+    assert env.comm.routing.sum() > 0
+    assert env.comm.messages_received_by_drones.sum() == 0

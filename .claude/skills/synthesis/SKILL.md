@@ -48,6 +48,7 @@ tables:
   - {name: by_family, metrics: [final_coverage], by: family}
 ```
 
+- Une expérience `<nom>@<mode>` (`ExperienceBasicCommunication@shuffle`) lit l'évaluation avec messages remplacés `runs/<nom>/evaluation_message_<mode>/` (`evaluate --message-ablation`), avec les paramètres de `<nom>` plus `message_ablation`.
 - Métriques : `final_coverage`, `solved_rate`, `reached_90_rate`, `steps_to_90` (lues dans `summary.csv`), `{coverage_at: k}` et `{coverage_auc: k}` (couverture en temps normalisé pas / T*, depuis `coverage_per_map.csv`).
 - Options de toutes les figures : `maps`, `size`, `xlim`, `ylim` (une valeur, ou une par jeu de cartes), `xlabel`, `ylabel`, `legend` (`show`, `ncol`, `top`), `labels` (nom d'expérience → libellé dans la figure), `colors` (mode → couleur).
 - `bars` : `metric`, `order`, `baselines` (`true`, `false` ou une liste), `reference`, `width`.

@@ -13,13 +13,13 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest tests/test_tunnel_en
 
 .venv/bin/python -m train                                  # CPU sampling defaults
 .venv/bin/python -m train --sampling-device cuda --n-envs 512 --frames-per-batch 25600 --eval-interval 204800
-.venv/bin/python -m evaluate runs/<experiment>   # small_maps/val + big_maps/val, writes runs/<experiment>/evaluation/
+.venv/bin/python -m evaluate runs/<experiment>   # big_maps/val, writes runs/<experiment>/evaluation/
 .venv/bin/python -m evaluate tremaux --n-agents 4                     # baseline from src/algo/, writes runs/Baseline_tremaux/evaluation/
 .venv/bin/python -m evaluate runs/<experiment> --skip-video-gen  # tables and plots only
 .venv/bin/python -m analyze policy_probe runs/<experiment>       # finer analyses, writes runs/<experiment>/analyses/
 .venv/bin/python -m synthesize --list                            # experiments of runs/ and the parameters that differ
 .venv/bin/python -m synthesize doc/resultats/<slug>              # cross-experiment synthesis from its synthesis.yaml
-.venv/bin/python -m play tremaux --map small_maps/val/<map>.csv  # animate one episode
+.venv/bin/python -m play tremaux --map big_maps/val/<map>.csv  # animate one episode
 ```
 
 `train.py` refuses to start unless `--frames-per-batch` is a multiple of `--n-envs`, and `--eval-interval` / `--checkpoint-interval` are multiples of `--frames-per-batch`. Without `--checkpoint-interval`, the only checkpoint is written at the end of the run.
@@ -63,6 +63,6 @@ All state is batched tensors of shape `(num_envs, ...)`, with per-agent data und
 
 ## Research conventions
 
-- Maps live in `envs/small_maps/` (all 15x15, training defaults) and `envs/big_maps/` (all 50x50), each split into `train/`, `val/` and `test/`, with the same families in both sets (test files have the same names). Keep every map of a set at the set's size. `train/` is for training, `val/` for tuning and evaluation during training. `test/` is for final evaluation only and must never be used to tune anything.
+- Maps live in `envs/small_maps/` (all 15x15, used by every run trained before 2026-12-09, no longer used) and `envs/big_maps/` (all 50x50, training and evaluation defaults), each split into `train/`, `val/` and `test/`, with the same families in both sets (test files have the same names). Keep every map of a set at the set's size. `train/` is for training, `val/` for tuning and evaluation during training. `test/` is for final evaluation only and must never be used to tune anything.
 - The key metric is `coverage_at_episode_end` (`eval/coverage_at_episode_end` on the validation maps).
 - `runs/` is gitignored. Runs of one experiment go in `runs/<experiment>/` (`train.py --experiment`), with the evaluation in `runs/<experiment>/evaluation/`.

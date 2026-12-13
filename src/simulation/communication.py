@@ -5,6 +5,8 @@ from torch import nn
 
 from src.simulation.geometry import VIEW_DIRECTIONS
 
+ABLATIONS = ("none", "shuffle", "constant", "zero")
+
 
 class Speaker(nn.Module):
     def __init__(self, obs_size: int, hidden: int = 64) -> None:
@@ -24,6 +26,17 @@ class Speaker(nn.Module):
 
 def received_signals(routing: torch.Tensor, messages: torch.Tensor) -> torch.Tensor:
     return (routing * messages[..., None, :, None]).amax(-2)
+
+
+def ablate(messages: torch.Tensor, ablation: str, rng: torch.Generator) -> torch.Tensor:
+    if ablation == "shuffle":
+        order = torch.randperm(messages.numel(), generator=rng).to(messages.device)
+        return messages.flatten()[order].view_as(messages)
+    if ablation == "constant":
+        return messages.mean().expand_as(messages).clone()
+    if ablation == "zero":
+        return torch.zeros_like(messages)
+    return messages
 
 
 def _spread(reach: torch.Tensor, free: torch.Tensor, steps: int) -> torch.Tensor:
@@ -114,6 +127,8 @@ class Communication(nn.Module):
         self.speaker = Speaker(obs_size).to(device)
         self.range = communication_range
         self.noise = noise
+        self.ablation = "none"
+        self.ablation_rng = torch.Generator()
 
     def allocate(self, n: int, a: int, obs_size: int, device) -> None:
         d = len(VIEW_DIRECTIONS)
@@ -146,7 +161,7 @@ class Communication(nn.Module):
         if self.noise > 0:
             noise = torch.randn(messages.shape, generator=rng).to(messages.device)
             messages = (messages + self.noise * noise).clamp(0.0, 1.0)
-        return messages
+        return ablate(messages, self.ablation, self.ablation_rng)
 
     def propagate(
         self,

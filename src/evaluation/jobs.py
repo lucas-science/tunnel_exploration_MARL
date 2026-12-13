@@ -32,6 +32,7 @@ class Settings:
     signal: bool
     video_max_frames: int
     device: str = "cpu"
+    message_ablation: str = "none"
 
 
 @dataclass(frozen=True)
@@ -63,10 +64,11 @@ def run_label(run: Path | str) -> str:
     return f"{run.parents[1].name}/{run.stem}" if run.suffix == ".pt" else run.name
 
 
-def make_evaluator(run: Path | str, n_agents: int, view_range: int, device: str) -> Evaluator:
+def make_evaluator(run: Path | str, n_agents: int, view_range: int, device: str,
+                   message_ablation: str = "none") -> Evaluator:
     if isinstance(run, str):
         return AlgorithmEvaluator(run, n_agents, view_range, device)
-    return PolicyEvaluator(run, device)
+    return PolicyEvaluator(run, device, message_ablation)
 
 
 def modes_of(run: Path | str) -> list[str]:
@@ -77,7 +79,8 @@ def evaluate_job(settings: Settings, job: Job) -> tuple[np.ndarray, np.ndarray, 
     maps = [settings.maps[m] for m in job.maps]
     animated = [job.maps.index(m) for m in job.animated]
     recorder = Recorder(animated, settings.signal)
-    with make_evaluator(job.run, settings.n_agents, settings.view_range, settings.device) as evaluator:
+    with make_evaluator(job.run, settings.n_agents, settings.view_range, settings.device,
+                        settings.message_ablation) as evaluator:
         coverage_over_time, episode_lengths = evaluator.run_episodes(
             maps, settings.episodes, job.mode, settings.max_steps, settings.patience, settings.seed,
             [recorder, StepCounter()],
