@@ -1,3 +1,5 @@
+[← Recherche](README.md) · [Accueil](../README.md) · [Résultats : Identifiant et récompense →](resultats/id_reward/resultats.md)
+
 # Protocole de recherche : exploration multi-agent de tunnels
 
 ## 1. Problématique de l'étude
@@ -113,5 +115,6 @@ De plus, les agents seront capable de remarquer la présence d'un agent dans une
 
 **Critère de décision.** Les signaux rivalisent avec le partage de carte si leur retard de couverture finale reste sous 5 points sur tout l'intervalle de confiance à 95 %. Une absence de différence significative ne suffit pas, et l'ablation doit montrer que les signaux sont vraiment utilisés.
 
+---
 
-
+[← Recherche](README.md) · [Accueil](../README.md) · [Résultats : Identifiant et récompense →](resultats/id_reward/resultats.md)

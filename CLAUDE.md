@@ -1,10 +1,10 @@
 # CLAUDE.md
 
-Multi-agent RL research project: a drone fleet learns to explore tunnel maps cooperatively, using BenchMARL on a vectorised TorchRL environment. `README.md` has the full list of CLI options.
+Multi-agent RL research project: a drone fleet learns to explore tunnel maps cooperatively, using BenchMARL on a vectorised TorchRL environment. `README.md` is the overview; the full list of CLI options is in `doc/train/README.md`, `doc/evaluation/README.md`, `doc/analysis/README.md` and `doc/play/README.md`. Keep them in sync when an option changes.
 
 ## Commands
 
-Dependencies live in `.venv/` (no requirements file or lint config in the repo). Only `train.py`, `evaluate.py`, `analyze.py`, `synthesize.py` and `play.py` live at the repo root; everything else is under the `src/` package and is imported as `src.<module>`. Scripts are run as modules from the repo root (`python -m train`, `python -m play`).
+Dependencies live in `.venv/`, pinned in `requirements.txt` (no lint config in the repo). Only `train.py`, `evaluate.py`, `analyze.py`, `synthesize.py` and `play.py` live at the repo root; everything else is under the `src/` package and is imported as `src.<module>`. Scripts are run as modules from the repo root (`python -m train`, `python -m play`).
 
 ```bash
 # tests (the env var avoids a crash from the ROS pytest plugins installed on this machine)
@@ -18,7 +18,7 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest tests/test_tunnel_en
 .venv/bin/python -m evaluate runs/<experiment> --video  # also renders the videos
 .venv/bin/python -m analyze policy_probe runs/<experiment>       # finer analyses, writes runs/<experiment>/analyses/
 .venv/bin/python -m synthesize --list                            # experiments of runs/ and the parameters that differ
-.venv/bin/python -m synthesize doc/resultats/<slug>              # cross-experiment synthesis from its synthesis.yaml
+.venv/bin/python -m synthesize research/resultats/<slug>              # cross-experiment synthesis from its synthesis.yaml
 .venv/bin/python -m play tremaux --map big_maps/val/<map>.csv  # animate one episode
 ```
 

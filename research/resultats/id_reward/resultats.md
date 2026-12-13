@@ -1,6 +1,8 @@
+[← Recherche](../../README.md) · [Protocole](../../protocole.md) · [Suivant : Spécialisation des drones →](../specialization/resultats.md)
+
 # Q1 : identifiant et récompense mixte
 
-Chiffres et figures générés par `python -m synthesize doc/resultats/id_reward` à partir de [synthesis.yaml](synthesis.yaml). La provenance (runs, paramètres, fichiers lus) est dans [sources.md](sources.md). RL : moyenne ± écart-type sur 5 graines. Baselines : un seul run.
+Chiffres et figures générés par `python -m synthesize research/resultats/id_reward` à partir de [synthesis.yaml](synthesis.yaml). La provenance (runs, paramètres, fichiers lus) est dans [sources.md](sources.md). RL : moyenne ± écart-type sur 5 graines. Baselines : un seul run.
 
 ## Vue d'ensemble
 
@@ -38,3 +40,7 @@ Tableau : [tables/final_coverage_by_family.md](tables/final_coverage_by_family.m
 - **Récompense mixte** : meilleure que la groupée dans les 8 comparaisons de couverture, en particulier sur les grandes cartes en stochastique (78.9 → 89.9 % sans ID, 80.9 → 89.6 % avec ID).
 - **Meilleure condition RL** : MLP + ID, récompense mixte, stochastique (99.3 % ± 0.1 sur les petites cartes, 89.6 % ± 1.1 sur les grandes ; 50 et 921 pas pour 90 %). Sur les grandes cartes, elle atteint 90 % aussi vite que le suivi de mur (921 contre 892 à 930 pas), mais deux fois plus souvent. En couverture finale, l'aléatoire vers l'avant fait jeu égal avec elle (90.2 % contre 89.6 %).
 - **Familles difficiles** : sur les grandes cartes, `bottleneck` reste la plus dure pour le RL en stochastique (57.7 à 82.8 %).
+
+---
+
+[← Recherche](../../README.md) · [Protocole](../../protocole.md) · [Suivant : Spécialisation des drones →](../specialization/resultats.md)

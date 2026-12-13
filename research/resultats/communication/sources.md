@@ -1,6 +1,6 @@
 # Sources
 
-Généré par `python -m synthesize doc/resultats/communication` le 2026-12-09 22:39, commit 4faa6c2 (src/ modifié, non commité). Ne pas éditer à la main.
+Généré par `python -m synthesize research/resultats/communication` le 2026-12-09 22:39, commit 4faa6c2 (src/ modifié, non commité). Ne pas éditer à la main.
 
 Question : Le contenu des messages appris sert-il, ou seulement la présence des drones qu'ils signalent ?
 

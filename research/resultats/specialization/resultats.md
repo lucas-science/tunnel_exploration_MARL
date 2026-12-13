@@ -1,3 +1,5 @@
+[← Recherche](../../README.md) · [Protocole](../../protocole.md) · [← Précédent : Identifiant et récompense](../id_reward/resultats.md) · [Suivant : Communication apprise →](../communication/resultats.md)
+
 # Spécialisation des drones selon l'identifiant et la récompense
 
 Question : l'identifiant fait-il agir les drones différemment dans une même situation, et la récompense mixte change-t-elle cette spécialisation ?
@@ -58,3 +60,7 @@ Les contrôles sans ID (Sp nulle partout) ne sont que dans la table.
 
 - Scènes fixes, vues par un seul drone orienté vers le haut : ça ne dit pas à quelle fréquence ces situations arrivent en épisode.
 - *ExperienceClassiqueMLP* utilise les runs réentraînés du 08/12 ; les trois autres expériences sont les runs du 13/11. Tous au dernier checkpoint.
+
+---
+
+[← Recherche](../../README.md) · [Protocole](../../protocole.md) · [← Précédent : Identifiant et récompense](../id_reward/resultats.md) · [Suivant : Communication apprise →](../communication/resultats.md)

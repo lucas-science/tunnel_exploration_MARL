@@ -1,27 +1,27 @@
 ---
 name: synthesis
-description: Workflow for every cross-experiment synthesis in this project (ablations such as ID × reward or reward alpha, coverage comparisons between experiments with different parameters, coverage against steps / T*, result tables for doc/resultats or slides). Use whenever the user asks to compare experiments, make an ablation, a comparison figure or a results table from runs/, e.g. "fais l'ablation selon alpha", "compare la couverture de X et Y", "trace la couverture normalisée".
+description: Workflow for every cross-experiment synthesis in this project (ablations such as ID × reward or reward alpha, coverage comparisons between experiments with different parameters, coverage against steps / T*, result tables for research/resultats or slides). Use whenever the user asks to compare experiments, make an ablation, a comparison figure or a results table from runs/, e.g. "fais l'ablation selon alpha", "compare la couverture de X et Y", "trace la couverture normalisée".
 ---
 
 # Synthèses inter-expériences
 
-Une synthèse relie plusieurs expériences de `runs/`. Elle est décrite par un fichier `doc/resultats/<slug>/synthesis.yaml` et générée par `python -m synthesize`, qui appelle la bibliothèque `src/synthesis/`. On n'écrit pas de script Python jetable.
+Une synthèse relie plusieurs expériences de `runs/`. Elle est décrite par un fichier `research/resultats/<slug>/synthesis.yaml` et générée par `python -m synthesize`, qui appelle la bibliothèque `src/synthesis/`. On n'écrit pas de script Python jetable.
 
 ## Workflow (dans l'ordre)
 
 1. **Inventaire** : `.venv/bin/python -m synthesize --list` liste les expériences réelles, leurs paramètres qui diffèrent, le nombre de seeds et si elles sont évaluées. Ne jamais supposer qu'une expérience existe ou a tel paramètre.
-2. **Spécification** : traduire la demande en `synthesis.yaml`. On complète une synthèse existante si elle répond à la même question, sinon on crée `doc/resultats/<sujet>/`. Si un choix est ambigu (quelles expériences, quels modes, quelles cartes), montrer le YAML à l'utilisateur avant de générer.
+2. **Spécification** : traduire la demande en `synthesis.yaml`. On complète une synthèse existante si elle répond à la même question, sinon on crée `research/resultats/<sujet>/`. Si un choix est ambigu (quelles expériences, quels modes, quelles cartes), montrer le YAML à l'utilisateur avant de générer.
 3. **Données manquantes** : si une expérience n'est pas entraînée ou pas évaluée, s'arrêter et donner la commande `train` / `evaluate` exacte. Ne pas la lancer : c'est l'utilisateur qui lance les runs longs, l'un après l'autre.
-4. **Génération** : `.venv/bin/python -m synthesize doc/resultats/<slug>`. Une erreur (`ylmi` inconnu, `vary` violé, CSV absent) se corrige dans le YAML ou en évaluant, jamais en la contournant.
+4. **Génération** : `.venv/bin/python -m synthesize research/resultats/<slug>`. Une erreur (`ylmi` inconnu, `vary` violé, CSV absent) se corrige dans le YAML ou en évaluant, jamais en la contournant.
 5. **Texte** : `resultats.md` n'utilise que des chiffres présents dans `tables/` ou `sources.md`. Ne jamais recopier un chiffre de mémoire ni d'une ancienne conversation.
-6. **Slides** : copier les PNG de `figures/` dans `doc/slides/<deck>/figures/` (skill `beamer-slides`).
+6. **Slides** : copier les PNG de `figures/` dans `research/slides/<deck>/figures/` (skill `beamer-slides`).
 
 ## Besoin de code nouveau
 
 | Besoin | Où |
 | --- | --- |
 | Figure ou métrique réutilisable | nouveau `kind` dans `src/synthesis/figures.py` (`KINDS`, `KIND_KEYS` de `spec.py`) ou nouvelle métrique dans `src/synthesis/metrics.py`, avec un test dans `tests/test_synthesis.py` |
-| Figure propre à une seule synthèse | `doc/resultats/<slug>/custom.py`, fonction `f(spec, figure, out) -> list[Path]` déclarée par `{name, kind: custom, function: f}`. Elle lit les données via `src.synthesis.metrics` / `data` uniquement. Prévenir l'utilisateur |
+| Figure propre à une seule synthèse | `research/resultats/<slug>/custom.py`, fonction `f(spec, figure, out) -> list[Path]` déclarée par `{name, kind: custom, function: f}`. Elle lit les données via `src.synthesis.metrics` / `data` uniquement. Prévenir l'utilisateur |
 | Données qui n'existent pas dans `runs/` (nouveaux épisodes) | pas une synthèse : nouvelle analyse dans `src/analyses/` ou option de `evaluate`, puis la synthèse lit ses sorties |
 
 Le style des figures suit le skill `paper-figures`.
@@ -62,7 +62,7 @@ tables:
 
 | Élément | Règle |
 | --- | --- |
-| Dossier | `doc/resultats/<sujet>/` en snake_case, sans préfixe de question, par ex. `id_reward`, `reward_alpha`, `specialization` |
+| Dossier | `research/resultats/<sujet>/` en snake_case, sans préfixe de question, par ex. `id_reward`, `reward_alpha`, `specialization` |
 | Figure | `name` du YAML. Suffixe `_small` / `_big` ajouté si la figure couvre plusieurs jeux de cartes |
 | Table | `tables/<name>.md` (lecture) et `.csv` (format long : experiment, maps, mode, metric, mean, std, n_runs) |
 | Expérience | `--experiment Experience<Archi><Options>`, une seule variation par nom (`ExperienceMLPHotVectorMixteAlpha03`) |

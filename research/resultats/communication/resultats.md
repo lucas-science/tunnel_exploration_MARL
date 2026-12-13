@@ -1,6 +1,8 @@
+[← Recherche](../../README.md) · [Protocole](../../protocole.md) · [← Précédent : Spécialisation des drones](../specialization/resultats.md)
+
 # Que transmet la communication apprise ?
 
-Chiffres et figures générés par `python -m synthesize doc/resultats/communication` à partir de [synthesis.yaml](synthesis.yaml). La provenance (runs, paramètres, fichiers lus) est dans [sources.md](sources.md). Moyenne ± écart-type sur 5 graines, 30 épisodes par carte de *val*.
+Chiffres et figures générés par `python -m synthesize research/resultats/communication` à partir de [synthesis.yaml](synthesis.yaml). La provenance (runs, paramètres, fichiers lus) est dans [sources.md](sources.md). Moyenne ± écart-type sur 5 graines, 30 épisodes par carte de *val*.
 
 ## Protocole
 
@@ -40,3 +42,7 @@ Tableau : [tables/final_coverage_by_family.md](tables/final_coverage_by_family.m
 
 - Les lignes de référence (vrais messages) viennent des évaluations du 30/11, dont le `--device` et le `--workers` n'ont pas été notés. Les ablations ont tourné sur *cuda* avec 3 workers. Les tirages aléatoires peuvent donc différer, mais pas assez pour changer la conclusion : les ablations permutées et constantes sont à égalité, le silence est loin en dessous.
 - Les ablations ont été évaluées avec la version actuelle de `evaluate`, qui n'écrit plus les colonnes « épisodes à 90 % » et « pas pour 90 % » : elles sont vides (—) dans le tableau pour ces conditions.
+
+---
+
+[← Recherche](../../README.md) · [Protocole](../../protocole.md) · [← Précédent : Spécialisation des drones](../specialization/resultats.md)

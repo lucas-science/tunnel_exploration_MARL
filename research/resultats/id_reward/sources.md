@@ -1,6 +1,6 @@
 # Sources
 
-Généré par `python -m synthesize doc/resultats/q1_id_reward` le 2026-12-08 17:48, commit fc21a62 (src/ modifié, non commité). Ne pas éditer à la main.
+Généré par `python -m synthesize research/resultats/q1_id_reward` le 2026-12-08 17:48, commit fc21a62 (src/ modifié, non commité). Ne pas éditer à la main.
 
 Question : Sans mémoire ni communication, le RL bat-il l'aléatoire ? Effet de l'identifiant et de la récompense mixte
 

@@ -1,6 +1,6 @@
 # Sources
 
-Généré par `python -m synthesize doc/resultats/specialization` le 2026-12-09 13:23, commit 18cfeda (src/ modifié, non commité). Ne pas éditer à la main.
+Généré par `python -m synthesize research/resultats/specialization` le 2026-12-09 13:23, commit 18cfeda (src/ modifié, non commité). Ne pas éditer à la main.
 
 Question : L'identifiant fait-il agir les drones différemment dans une même situation, et la récompense mixte change-t-elle cette spécialisation ?
 

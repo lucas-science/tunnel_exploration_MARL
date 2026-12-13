@@ -1,6 +1,6 @@
 ---
 name: paper-figures
-description: House style for every figure of this project (evaluation plots, comparison figures, report figures). Use before writing or changing any matplotlib code here, e.g. a new plot in src/evaluation/visual/plots.py, a figure comparing experiments or baselines, or a figure for doc/resultats.
+description: House style for every figure of this project (evaluation plots, comparison figures, report figures). Use before writing or changing any matplotlib code here, e.g. a new plot in src/evaluation/visual/plots.py, a figure comparing experiments or baselines, or a figure for research/resultats.
 ---
 
 # Figures in research-paper style

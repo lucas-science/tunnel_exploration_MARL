@@ -14,7 +14,7 @@ from src.synthesis.spec import SpecError, load_spec
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="synthèse inter-expériences décrite par un synthesis.yaml")
-    parser.add_argument("folder", nargs="?", type=Path, help="dossier doc/resultats/<slug> contenant synthesis.yaml")
+    parser.add_argument("folder", nargs="?", type=Path, help="dossier research/resultats/<slug> contenant synthesis.yaml")
     parser.add_argument("--list", action="store_true", help="liste les expériences de runs/ et leurs paramètres")
     args = parser.parse_args()
     if not args.list and args.folder is None:
