@@ -81,7 +81,7 @@ def test_message_ablation_reads_its_own_evaluation(fake_runs):
     folder.mkdir()
     (folder / "summary.csv").write_text(SUMMARY.replace("0.8,0.05", "0.7,0.05"), encoding="utf-8")
     assert metrics.score("ExpA@shuffle", "small_maps", "stochastic", "final_coverage").mean == pytest.approx(70)
-    with pytest.raises(DataError, match="python -m evaluate runs/ExpA --skip-video-gen --message-ablation zero"):
+    with pytest.raises(DataError, match="python -m evaluate runs/ExpA --message-ablation zero"):
         metrics.score("ExpA@zero", "small_maps", "greedy", "final_coverage")
 
 

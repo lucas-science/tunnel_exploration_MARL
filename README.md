@@ -75,29 +75,27 @@ tensorboard --logdir runs # Open http://localhost:6006.
 Put the runs of one experiment in the same folder, one training seed per run:
 
 ```bash
-python -m evaluate runs/<Experience> --select-checkpoint --episodes 10   # once, after training
 python -m evaluate runs/<Experience>
 ```
 
-`--select-checkpoint` plays every checkpoint of every run on the `--maps` (never `test`), in both modes, and keeps the one with the best final coverage averaged over modes and map sets. It writes `checkpoints/selection.csv` (score of each checkpoint) and `checkpoints/best.txt`, which every later evaluation, analysis or `play` reloads. Without `best.txt`, the last checkpoint is used.
+Each run is evaluated from the checkpoint named in `checkpoints/best.txt` (written during training with `--checkpoint-method best`), otherwise from its last checkpoint. Only training chooses the checkpoint.
 
 | Option | Default | |
 | --- | --- | --- |
-| `--maps` | `big_maps/val` | maps or folders, relative to `envs/`. Use `test` maps only for the final evaluation |
+| `--maps` | `big_maps/test` | maps or folders, relative to `envs/` |
 | `--episodes` | 30 | episodes per map and per run |
 | `--patience` | 2 | an episode stops after `patience` × map diameter steps without discovering a cell |
 | `--max-steps` | 10000 | safety cap on the episode length |
 | `--seed` | 0 | the same seed for every run, so all runs start from the same initial headings |
 | `--fps` | 5 | video frame rate |
-| `--skip-video-gen` | off | skip the videos. Otherwise they are written for the first run only (seed 0) |
+| `--video` | off | render the videos, for the first run only (seed 0). Without it, no video is written |
 | `--video-maps` | `big_maps` | map sets that get videos (one per family and mode) |
 | `--no-signal` | off | do not draw the signal in the videos. Otherwise, for runs trained with `--communication`, each drone's signal area is drawn in its colour, more opaque as its message is higher, with the message value next to the drone |
 | `--video-max-frames` | 500 | frames per video at most. Longer episodes are evenly subsampled (trails and coverage curve stay complete) |
 | `--device` | `cuda` if available | device of the environment and the policy. On `cuda`, each (run, mode, map set) is a single batch; on `cpu`, it is split into chunks of maps. Results only match between evaluations with the same device and `--workers` |
 | `--workers` | 8 on cpu, 3 on cuda | upper bound on the parallel processes; fewer run at once when the memory measured for each task does not fit the budget. On `cpu`, each (run, mode, map set) is split into chunks of maps so that a single run or a baseline also uses every worker; the videos are rendered in the same pool |
 | `--memory-fraction` | 0.7 | share of the memory available at launch that the evaluation may use. Tasks start only while their measured memory fits in it |
-| `--select-checkpoint` | off | pick the best checkpoint of each run instead of evaluating (see above) |
-| `--output` | `evaluation` | results subfolder, e.g. `evaluation_test` for `--maps big_maps/test` |
+| `--output` | `evaluation` | results subfolder, e.g. `evaluation_val` for `--maps big_maps/val` |
 | `--message-ablation` | `none` | runs trained with `--communication` only: one or more of `none`, `shuffle` (messages permuted at random across drones and episodes at each step), `constant` (every drone sends the mean message of the step), `zero` (silence, the received signals are all 0). Each mode other than `none` writes to `<output>_message_<mode>` |
 
 Each run is played in two modes, `greedy` (most likely action) and `stochastic`
@@ -117,15 +115,14 @@ Results are split by map set (`small_maps`, `big_maps`: the first folder of the 
 | `plots/<set>/coverage.png` | mean coverage per step over all maps, mean ± std band over runs, log step axis |
 | `plots/<set>/coverage_by_family.png` | the same curve, one panel per map family |
 | `plots/<set>/final_coverage.png` | final coverage per map family and mode, bars with ± std over runs |
-| `evaluation/animation/<set>/<family>/<map>_<mode>.mp4` | one per family and mode of the `--video-maps` sets (first episode of the family's first map): map, drone trails, signal of each drone (communication runs) and coverage curve, cut 10 steps after the last discovery |
+| `evaluation/animation/<set>/<family>/<map>_<mode>.mp4` | with `--video` only: one per family and mode of the `--video-maps` sets (first episode of the family's first map): map, drone trails, signal of each drone (communication runs) and coverage curve, cut 10 steps after the last discovery |
 
-Each run is first averaged per map, then over the maps of a group. Tables show the mean ± standard deviation over runs (`summary.csv` also keeps the Student 95 % CI).
-With a single run (an experiment folder holding one run, or a run folder), the std and CI are left empty.
+Each run is first averaged per map, then over the maps of a group. Tables show the mean ± standard deviation over runs (`summary.csv` also keeps the Student 95 % CI). With a single run (a baseline, or a folder holding one run), there is no spread over runs: tables show the mean [95 % CI over episodes] instead, each episode index giving one score averaged over the maps (`ci_over` column of `summary.csv`), and the syntheses use this CI for the error bars of the baselines.
 
 To check what the messages carry, compare the ablations on the same episodes:
 
 ```bash
-python -m evaluate runs/<Experience> --skip-video-gen --message-ablation none shuffle constant zero
+python -m evaluate runs/<Experience> --message-ablation none shuffle constant zero
 ```
 
 The signal received from a direction gives two things: whether a drone is in that direction within `--communication-range` tunnel cells, and that drone's message. `none` − `shuffle` measures what the message content brings. `shuffle` − `zero` measures what the presence of a drone brings. In a synthesis, `<Experience>@<mode>` reads `evaluation_message_<mode>/` (see `doc/resultats/communication/`).
@@ -140,7 +137,7 @@ The signal received from a direction gives two things: whether a drone is in tha
 python -m evaluate tremaux --n-agents 4   # writes runs/Baseline_tremaux/evaluation/
 ```
 
-The algorithm plays the same maps, episodes, seed, collisions and coverage measure as the policies, in a single mode `baseline`, and produces the same files (videos in `evaluation/animation/`).
+The algorithm plays the same maps, episodes, seed, collisions and coverage measure as the policies, in a single mode `baseline`, and produces the same files (videos in `evaluation/animation/` with `--video`).
 A drone whose move was blocked by another drone takes a random legal move with probability 0.5, so that two drones facing each other in a corridor do not stay stuck.
 
 | Option | Default | |
@@ -165,8 +162,8 @@ To add an algorithm, subclass `src.algo.base.Algorithm`: `reset()` initialises i
 ## Finer analyses
 
 ```bash
-python -m analyze actions_by_situation runs/<experiment>               # big_maps/val
-python -m analyze actions_by_situation tremaux --maps big_maps/val   # a baseline
+python -m analyze actions_by_situation runs/<experiment>               # big_maps/test
+python -m analyze actions_by_situation tremaux                       # a baseline
 python -m analyze policy_probe runs/<experiment>                # no episode, a few seconds
 ```
 

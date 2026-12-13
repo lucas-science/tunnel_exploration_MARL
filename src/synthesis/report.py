@@ -16,11 +16,15 @@ from src.synthesis.spec import Spec
 MAPS_LABELS = {"small_maps": "small", "big_maps": "big"}
 
 
-def fmt(mean: float, std: float, name: str) -> str:
+def fmt(mean: float, std: float, name: str, ci: tuple[float, float] = (np.nan, np.nan)) -> str:
     digits = 0 if name == "steps_to_90" else 1
     if np.isnan(mean):
         return "—"
-    return f"{mean:.{digits}f}" if np.isnan(std) else f"{mean:.{digits}f} ± {std:.{digits}f}"
+    if not np.isnan(std):
+        return f"{mean:.{digits}f} ± {std:.{digits}f}"
+    if not np.isnan(ci[0]):
+        return f"{mean:.{digits}f} [{ci[0]:.{digits}f}, {ci[1]:.{digits}f}]"
+    return f"{mean:.{digits}f}"
 
 
 def markdown(header: list[str], rows: list[list[str]]) -> list[str]:
@@ -125,9 +129,10 @@ def write_table(spec: Spec, table: dict, out: Path) -> list[Path]:
         for maps in maps_list:
             for m in metrics:
                 s = score(e.name, maps, mode, *m)
-                cells.append(fmt(s.mean, s.std, m[0]))
+                cells.append(fmt(s.mean, s.std, m[0], (s.ci_low, s.ci_high)))
                 long_rows.append({"experiment": e.name, "label": spec.labels[e.name], "maps": maps, "mode": mode,
-                                  "metric": metric_key(*m), "mean": s.mean, "std": s.std, "n_runs": s.n_runs})
+                                  "metric": metric_key(*m), "mean": s.mean, "std": s.std, "n_runs": s.n_runs,
+                                  "episode_ci_low": s.ci_low, "episode_ci_high": s.ci_high})
         lines.append("| " + " | ".join(cells) + " |")
     md, csv_path = out / f"{table['name']}.md", out / f"{table['name']}.csv"
     md.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -151,7 +156,7 @@ def warnings(spec: Spec) -> list[str]:
     if len(set(n_runs.values())) > 1:
         notes.append("nombre de seeds différent : " + ", ".join(f"{k} = {v}" for k, v in n_runs.items()))
     if spec.baselines:
-        notes.append("baselines : un seul run, sans écart-type")
+        notes.append("baselines : un seul run, sans écart-type ; tables et barres donnent l'IC 95 % sur les épisodes")
     for e in spec.experiments:
         if not e.evaluated:
             notes.append(f"{e.name} n'est pas évaluée")

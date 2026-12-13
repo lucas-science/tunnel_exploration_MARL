@@ -40,7 +40,13 @@ def label(spec: Spec, figure: dict, name: str) -> str:
 def bar(ax: plt.Axes, x: float, value: Score, width: float, **kw) -> None:
     if np.isnan(value.mean):
         return
-    ax.bar(x, value.mean, width, yerr=None if np.isnan(value.std) else value.std, error_kw=ERROR_KW, **kw)
+    if not np.isnan(value.std):
+        yerr = value.std
+    elif not np.isnan(value.ci_low):
+        yerr = [[value.mean - value.ci_low], [value.ci_high - value.mean]]
+    else:
+        yerr = None
+    ax.bar(x, value.mean, width, yerr=yerr, error_kw=ERROR_KW, **kw)
 
 
 def finish(fig: plt.Figure, ax: plt.Axes, figure: dict, maps: str, handles: list, path: Path) -> None:

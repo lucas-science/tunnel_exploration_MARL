@@ -143,7 +143,7 @@ class PolicyEvaluator(Evaluator):
     def __init__(self, run_path: Path, device: str = "cpu", message_ablation: str = "none") -> None:
         self.device = device
         self.message_ablation = message_ablation
-        checkpoint = run_path if run_path.suffix == ".pt" else self.checkpoint(run_path)
+        checkpoint = self.checkpoint(run_path)
         self._tmp = tempfile.TemporaryDirectory()
         self.experiment = Experiment.reload_from_file(
             str(checkpoint),

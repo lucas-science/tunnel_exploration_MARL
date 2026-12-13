@@ -46,4 +46,4 @@ Tables (`summary.md`) show `mean ± std` over runs, never intervals.
 
 ## Current evaluation figures
 
-`src/evaluation/visual/plots.py` (`write_plots`) writes, per map set in `evaluation/plots/<set>/`: `coverage.png`, `coverage_by_family.png`, `final_coverage.png`. `python -m evaluate runs/<experiment> --skip-video-gen` rewrites them without the videos.
+`src/evaluation/visual/plots.py` (`write_plots`) writes, per map set in `evaluation/plots/<set>/`: `coverage.png`, `coverage_by_family.png`, `final_coverage.png`. `python -m evaluate runs/<experiment>` rewrites them (no videos without `--video`).

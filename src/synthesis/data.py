@@ -20,7 +20,7 @@ def evaluation_file(experiment: str, name: str) -> Path:
     path = evaluation_folder(experiment) / name
     if not path.exists():
         base, _, ablation = experiment.partition(ABLATION_SEPARATOR)
-        option = f" --skip-video-gen --message-ablation {ablation}" if ablation else ""
+        option = f" --message-ablation {ablation}" if ablation else ""
         raise DataError(f"{path.relative_to(RUNS_DIR.parent)} manque : lance python -m evaluate runs/{base}{option}")
     READ[path] = path.stat().st_mtime
     return path

@@ -33,6 +33,8 @@ class Score:
     mean: float
     std: float
     n_runs: int
+    ci_low: float = np.nan
+    ci_high: float = np.nan
 
 
 def parse_metric(entry: str | dict) -> tuple[str, float | None]:
@@ -70,7 +72,10 @@ def score(experiment: str, maps: str, mode: str, name: str, k: float | None = No
         row = data.summary(experiment).get((maps, mode, group))
         if row is None:
             raise data.DataError(f"{experiment} : pas de résultat {maps} / {mode} / {group} dans summary.csv")
-        return Score(scale * number(row, f"{column}_mean"), scale * number(row, f"{column}_std"), int(row["n_runs"]))
+        ci = [np.nan, np.nan]
+        if row.get("ci_over") == "episodes":
+            ci = [scale * number(row, f"{column}_ci_{side}") for side in ("low", "high")]
+        return Score(scale * number(row, f"{column}_mean"), scale * number(row, f"{column}_std"), int(row["n_runs"]), *ci)
     if group != "all":
         raise MetricError(f"{name} : pas de valeur par famille")
     tau = tau_grid(k)

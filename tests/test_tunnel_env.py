@@ -70,8 +70,8 @@ def test_load_all_maps(name):
 
 def test_specs():
     maps = [
-        TunnelMap.from_name("old_envs/map1.csv"),
-        TunnelMap.from_name("old_envs/env_cross.csv"),
+        TunnelMap.from_name("big_maps/val/val_001_braided_maze.csv"),
+        TunnelMap.from_name("big_maps/val/val_016_organic.csv"),
     ]
     check_env_specs(TunnelEnv(maps, num_envs=3, n_agents=2, seed=0))
 
@@ -332,7 +332,7 @@ def test_partial_reset(small_map):
 
 
 def test_envs_are_independent():
-    tunnel_map = TunnelMap.from_name("old_envs/map2.csv")
+    tunnel_map = TunnelMap.from_name("big_maps/val/val_016_organic.csv")
     batched = TunnelEnv(tunnel_map, num_envs=3, n_agents=1, seed=0)
     singles = [TunnelEnv(tunnel_map, n_agents=1, seed=0) for _ in range(3)]
     batched.reset()
@@ -352,7 +352,7 @@ def test_envs_are_independent():
 
 def test_rollout_auto_resets():
     env = TunnelEnv(
-        TunnelMap.from_name("old_envs/map1.csv"), num_envs=4, max_steps=20, seed=0
+        TunnelMap.from_name("big_maps/val/val_001_braided_maze.csv"), num_envs=4, max_steps=20, seed=0
     )
     rollout = env.rollout(100, break_when_any_done=False)
     assert rollout.batch_size == (4, 100)

@@ -77,7 +77,10 @@ def per_map_rows(coverage_over_time: CoverageOverTime, maps: list[str]) -> list[
 def coverage_over_time_rows(coverage_over_time: CoverageOverTime, runs: list[str], maps: list[str]) -> list[dict]:
     rows = []
     for mode in unique(mode for _, mode in coverage_over_time):
-        per_map = np.stack([coverage_over_time[run, mode] for run in runs]).mean(2)
+        if len(runs) == 1:
+            per_map = coverage_over_time[runs[0], mode].transpose(1, 0, 2)
+        else:
+            per_map = np.stack([coverage_over_time[run, mode] for run in runs]).mean(2)
         for group, idx in map_groups(maps).items():
             for step, (mean, _, low, high) in enumerate(zip(*mean_ci(per_map[:, idx].mean(1)))):
                 rows.append({"mode": mode, "group": group, "step": step, "mean": mean, "ci_low": low, "ci_high": high})

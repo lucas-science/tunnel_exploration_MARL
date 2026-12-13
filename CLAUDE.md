@@ -13,18 +13,16 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest tests/test_tunnel_en
 
 .venv/bin/python -m train                                  # CPU sampling defaults
 .venv/bin/python -m train --sampling-device cuda --n-envs 512 --frames-per-batch 25600 --eval-interval 204800
-.venv/bin/python -m evaluate runs/<experiment>   # big_maps/val, writes runs/<experiment>/evaluation/
+.venv/bin/python -m evaluate runs/<experiment>   # big_maps/test, writes runs/<experiment>/evaluation/
 .venv/bin/python -m evaluate tremaux --n-agents 4                     # baseline from src/algo/, writes runs/Baseline_tremaux/evaluation/
-.venv/bin/python -m evaluate runs/<experiment> --skip-video-gen  # tables and plots only
+.venv/bin/python -m evaluate runs/<experiment> --video  # also renders the videos
 .venv/bin/python -m analyze policy_probe runs/<experiment>       # finer analyses, writes runs/<experiment>/analyses/
 .venv/bin/python -m synthesize --list                            # experiments of runs/ and the parameters that differ
 .venv/bin/python -m synthesize doc/resultats/<slug>              # cross-experiment synthesis from its synthesis.yaml
 .venv/bin/python -m play tremaux --map big_maps/val/<map>.csv  # animate one episode
 ```
 
-`train.py` refuses to start unless `--frames-per-batch` is a multiple of `--n-envs`, and `--eval-interval` / `--checkpoint-interval` are multiples of `--frames-per-batch`. Without `--checkpoint-interval`, the only checkpoint is written at the end of the run.
-
-`envs/old_envs/` is referenced by 3 tests (`test_specs`, `test_envs_are_independent`, `test_rollout_auto_resets`), but is missing from the repo, so those tests fail with `FileNotFoundError`.
+`train.py` refuses to start unless `--frames-per-batch` is a multiple of `--n-envs`, and `--eval-interval` / `--checkpoint-interval` are multiples of `--frames-per-batch`. With the default `--checkpoint-method best`, a checkpoint is saved at each evaluation that beats the best validation coverage and `checkpoints/best.txt` points to it; a final checkpoint is always written.
 
 ## Architecture
 
